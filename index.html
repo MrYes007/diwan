@@ -12,9 +12,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>ديوان القضايا</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
+@font-face{font-family:'IBM Plex Sans Arabic';font-weight:400;font-display:swap;src:url(fonts/plex-400.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans Arabic';font-weight:500;font-display:swap;src:url(fonts/plex-500.woff2) format('woff2')}@font-face{font-family:'IBM Plex Sans Arabic';font-weight:600;font-display:swap;src:url(fonts/plex-600.woff2) format('woff2')}@font-face{font-family:'Reem Kufi';font-weight:500;font-display:swap;src:url(fonts/kufi-500.woff2) format('woff2')}@font-face{font-family:'Reem Kufi';font-weight:700;font-display:swap;src:url(fonts/kufi-700.woff2) format('woff2')}
 :root{color-scheme:dark;--bg:#14060b;--pn:#200a13;--pn2:#2b0e1a;--ln:#43182a;--ink:#f7e9e4;--mu:#c6a2ab;--wine:#9b1f45;--acc:#2ee6cc;--acc2:#0b3b36}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,#4a0f25 0,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;min-height:100vh}
@@ -82,6 +81,7 @@ header{padding-top:env(safe-area-inset-top);padding-inline:env(safe-area-inset-r
       <button id="bNew">قضية جديدة</button>
       <button id="bHist">السجل</button>
       <button id="bSet" aria-label="الأمان">الأمان</button>
+      <button id="bAcc">الحساب</button>
       <button id="bBk">نسخة احتياطية</button>
       <button id="bInstall" hidden>تثبيت التطبيق</button>
     </div>
@@ -168,10 +168,11 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mu)}
 #toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:fit-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:60;font-weight:600}
 #toast[hidden]{display:none}
 </style>
-<footer style="text-align:center;color:var(--mu);font-size:13px;padding:8px 0 24px">ديوان القضايا · v1.0</footer>
+<footer style="text-align:center;color:var(--mu);font-size:13px;padding:8px 0 24px">ديوان القضايا · v1.1</footer>
 <div id="dlg" hidden><div class="box" id="box"></div></div>
 <div id="toast" hidden></div>
 
+<script src="lib/supabase.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -191,19 +192,105 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const fmt=iso=>{if(!iso)return '';const[y,m,d]=iso.split('-');return `${+d}/${+m}/${y}`};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)};
 
-/* ---------- storage: IndexedDB on this device ---------- */
-let idb=null;
-const idbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open('diwan',1);r.onupgradeneeded=()=>{for(const k of['cases','docs','imports'])r.result.createObjectStore(k,{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+/* ---------- storage: IndexedDB on this device + cloud sync ---------- */
+const SB_URL='https://dovnxaampgggeshxpfco.supabase.co',SB_KEY='sb_publishable_8LbwDMTxbMENcQsddC0Psg_5yXXA4Xs';
+const KINDS=['cases','docs','imports'];
+let idb=null,sb=null,session=null,syncing=false,lastSyncAt=0,syncErr='';
+const idbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open('diwan',2);r.onupgradeneeded=()=>{const d=r.result;for(const k of KINDS)if(!d.objectStoreNames.contains(k))d.createObjectStore(k,{keyPath:'id'});if(!d.objectStoreNames.contains('outbox'))d.createObjectStore('outbox',{keyPath:'key'});if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'k'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const tx=(k,m,f)=>new Promise((ok,no)=>{const t=idb.transaction(k,m);const r=f(t.objectStore(k));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)});
-async function put(k,o,quiet){S[k][o.id]=o;if(!quiet)render();try{await tx(k,'readwrite',s=>s.put(o))}catch(e){toast('تعذّر الحفظ: '+(e?.name==='QuotaExceededError'?'المساحة ممتلئة':'خطأ في التخزين'))}}
-async function del(k,id,quiet){delete S[k][id];if(!quiet)render();try{await tx(k,'readwrite',s=>s.delete(id))}catch(e){}}
+const metaGet=async k=>(await tx('meta','readonly',s=>s.get(k)))?.v;
+const metaSet=(k,v)=>tx('meta','readwrite',s=>s.put({k,v}));
+const queue=(kind,id,data,deleted)=>tx('outbox','readwrite',s=>s.put({key:kind+'|'+id,kind,id,data:data||null,deleted:!!deleted}));
+async function put(k,o,quiet){S[k][o.id]=o;if(!quiet)render();try{await tx(k,'readwrite',s=>s.put(o));await queue(k,o.id,o,false);soon()}catch(e){toast('تعذّر الحفظ: '+(e?.name==='QuotaExceededError'?'المساحة ممتلئة':'خطأ في التخزين'))}}
+async function del(k,id,quiet){delete S[k][id];if(!quiet)render();try{await tx(k,'readwrite',s=>s.delete(id));await queue(k,id,null,true);soon()}catch(e){}}
+let soonT;const soon=()=>{clearTimeout(soonT);soonT=setTimeout(sync,1200)};
+function syncLabel(){
+  const el=$('#sync');if(!el)return;
+  if(!idb){el.textContent='التخزين غير متاح في هذا المتصفح';return}
+  if(!sb){el.textContent='محفوظ على هذا الجهاز';return}
+  if(!session){el.innerHTML='محفوظ على هذا الجهاز فقط · <u>سجّل الدخول للمزامنة</u>';return}
+  if(!navigator.onLine){el.textContent='بدون إنترنت · ستتم المزامنة عند عودة الاتصال';return}
+  if(syncing){el.textContent='جاري المزامنة…';return}
+  if(syncErr){el.textContent='تعذّرت المزامنة · سيُعاد المحاولة';return}
+  el.textContent=lastSyncAt?'متزامن · '+new Date(lastSyncAt).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}):'متصل';
+}
+async function sync(){
+  if(!sb||!session||syncing||!navigator.onLine||!idb){syncLabel();return}
+  syncing=true;syncErr='';syncLabel();
+  try{
+    // push local changes
+    let out=await tx('outbox','readonly',s=>s.getAll());
+    for(let i=0;i<out.length;){
+      const batch=[];let size=0;
+      while(i<out.length&&batch.length<25&&size<900000){const o=out[i++];const row={kind:o.kind,id:o.id,data:o.data,deleted:o.deleted};size+=JSON.stringify(row).length;batch.push(row)}
+      const{error}=await sb.from('records').upsert(batch,{onConflict:'user_id,kind,id'});if(error)throw error;
+      await tx('outbox','readwrite',s=>{for(const r of batch)s.delete(r.kind+'|'+r.id)});
+    }
+    // pull remote changes
+    const pend=new Set((await tx('outbox','readonly',s=>s.getAllKeys()))||[]);
+    let since=(await metaGet('since'))||'1970-01-01T00:00:00Z',changed=false;
+    for(;;){
+      const from=new Date(new Date(since).getTime()-5000).toISOString();
+      const{data,error}=await sb.from('records').select('kind,id,data,deleted,updated_at').gt('updated_at',from).order('updated_at',{ascending:true}).limit(200);
+      if(error)throw error;if(!data.length)break;
+      for(const r of data){
+        if(!KINDS.includes(r.kind)||pend.has(r.kind+'|'+r.id))continue;
+        if(r.deleted){if(S[r.kind][r.id]){delete S[r.kind][r.id];await tx(r.kind,'readwrite',s=>s.delete(r.id));changed=true}}
+        else if(r.data&&JSON.stringify(S[r.kind][r.id])!==JSON.stringify(r.data)){const o={...r.data,id:r.id};S[r.kind][r.id]=o;await tx(r.kind,'readwrite',s=>s.put(o));changed=true}
+      }
+      const last=data[data.length-1].updated_at;if(last===since&&data.length<200)break;since=last;await metaSet('since',since);if(data.length<200)break;
+    }
+    if(changed){if(S.sel&&!S.cases[S.sel])S.sel=null;render()}
+    lastSyncAt=Date.now();
+  }catch(e){syncErr=String(e?.message||e)}
+  syncing=false;syncLabel();
+}
+async function onSession(s){
+  const prev=session?.user?.id;session=s;
+  if(s&&idb){
+    const owner=await metaGet('owner');
+    if(owner&&owner!==s.user.id){for(const k of[...KINDS,'outbox','meta'])await tx(k,'readwrite',st=>st.clear());for(const k of KINDS)S[k]={};render()}
+    if(owner!==s.user.id){await metaSet('owner',s.user.id);for(const k of KINDS)for(const o of Object.values(S[k]))await queue(k,o.id,o,false)}
+    if(prev!==s.user.id)sync();
+  }
+  syncLabel();
+}
 (async()=>{
-  try{idb=await idbOpen();for(const k of['cases','docs','imports']){const all=await tx(k,'readonly',s=>s.getAll());S[k]=Object.fromEntries((all||[]).map(o=>[o.id,o]))}
-    $('#sync').textContent='محفوظ على هذا الجهاز · يعمل بدون إنترنت';
+  try{idb=await idbOpen();for(const k of KINDS){const all=await tx(k,'readonly',s=>s.getAll());S[k]=Object.fromEntries((all||[]).map(o=>[o.id,o]))}
     try{navigator.storage?.persist?.()}catch(e){}
-  }catch(e){$('#sync').textContent='التخزين غير متاح في هذا المتصفح'}
-  S.ready=true;render();
+  }catch(e){}
+  S.ready=true;render();syncLabel();
+  try{
+    if(!window.supabase)throw 0;
+    sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+    const{data}=await sb.auth.getSession();await onSession(data.session);
+    sb.auth.onAuthStateChange((_e,s)=>{onSession(s)});
+  }catch(e){syncLabel()}
+  setInterval(()=>{if(document.visibilityState==='visible')sync()},20000);
+  addEventListener('online',()=>{syncLabel();sync()});addEventListener('offline',syncLabel);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 })();
+function accountDlg(){
+  if(!sb){open(`<h2>الحساب</h2><p class="mu">خدمة المزامنة غير متاحة الآن. تأكد من الاتصال بالإنترنت ثم أعد فتح التطبيق.</p><div class="bar"><button data-x>إغلاق</button></div>`);return}
+  if(session){
+    open(`<h2>الحساب</h2><p style="margin:0">مسجّل باسم <b>${esc(session.user.email)}</b></p><p class="mu" style="margin:0">قضاياك وملفاتك تتزامن تلقائياً بين كل الأجهزة المسجّلة بهذا الحساب، ولا يراها أحد غيرك.</p><div class="mu" id="acMsg"></div>
+    <div class="bar"><button class="pri" id="acSync">زامن الآن</button><button id="acOut">تسجيل الخروج من هذا الجهاز</button><button data-x>إغلاق</button></div>`);
+    $('#acSync').onclick=async()=>{await sync();$('#acMsg').textContent=syncErr?'تعذّرت المزامنة: '+syncErr:'تمت المزامنة'};
+    $('#acOut').onclick=async()=>{const b=$('#acOut');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='اضغط للتأكيد: سيُمسح الديوان من هذا الجهاز فقط ويبقى في حسابك';return}
+      await sync();await sb.auth.signOut();for(const k of[...KINDS,'outbox','meta'])await tx(k,'readwrite',s=>s.clear());for(const k of KINDS)S[k]={};S.sel=null;close();render();toast('تم تسجيل الخروج')};
+    return;
+  }
+  open(`<h2>المزامنة بين أجهزتك</h2><p class="mu" style="margin:0">سجّل الدخول بنفس الإيميل على الآيفون والماك والويندوز، وستظهر نفس القضايا على كل الأجهزة.</p>
+  <form id="acF" class="fg"><label>الإيميل<input name="email" type="email" required autocomplete="email" dir="ltr"></label><label>كلمة السر (6 أحرف على الأقل)<input name="pw" type="password" required minlength="6" autocomplete="current-password" dir="ltr"></label>
+  <div class="bar" style="grid-column:1/-1"><button class="pri" name="in">دخول</button><button type="button" id="acUp">إنشاء حساب جديد</button><button type="button" data-x>لاحقاً</button></div></form><div id="acMsg" class="err"></div>`);
+  const go=async up=>{const f=Object.fromEntries(new FormData($('#acF')));if(!f.email||(f.pw||'').length<6){$('#acMsg').textContent='اكتب الإيميل وكلمة سر من 6 أحرف على الأقل';return}
+    $('#acMsg').textContent='جاري…';
+    const r=up?await sb.auth.signUp({email:f.email.trim(),password:f.pw}):await sb.auth.signInWithPassword({email:f.email.trim(),password:f.pw});
+    if(r.error){const m=r.error.message||'';$('#acMsg').textContent=/invalid login/i.test(m)?'الإيميل أو كلمة السر غير صحيحة':/already registered/i.test(m)?'الإيميل مسجّل بالفعل، استخدم «دخول»':/fetch|network/i.test(m)?'لا يوجد اتصال بالخادم':m;return}
+    if(!r.data.session){$('#acMsg').textContent='تم إنشاء الحساب، سجّل الدخول الآن';return}
+    close();toast(up?'تم إنشاء الحساب وبدأت المزامنة':'تم الدخول وبدأت المزامنة')};
+  $('#acF').onsubmit=e=>{e.preventDefault();go(false)};$('#acUp').onclick=()=>go(true);
+}
 {const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
  if(ios&&!sa){let seen=0;try{seen=localStorage.getItem('diwan_tip')}catch(e){}if(!seen)setTimeout(()=>{open(`<h2>ثبّت الديوان على الآيفون</h2><p style="margin:0">من سفاري اضغط زر المشاركة <b>⬆︎</b> ثم <b>«إضافة إلى الشاشة الرئيسية»</b>. سيفتح بعدها كتطبيق مستقل، ويعمل بدون إنترنت، ويُقفل ببصمة الوجه.</p><div class="bar"><button class="pri" data-x>تمام</button></div>`);try{localStorage.setItem('diwan_tip','1')}catch(e){}},900)}}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
@@ -315,7 +402,7 @@ function docView(d){
 
 /* ---------- parsing & classifying ---------- */
 let mamP=null;
-const mammothLoad=()=>mamP||(mamP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';s.onload=ok;s.onerror=()=>{mamP=null;no()};document.head.appendChild(s)}));
+const mammothLoad=()=>mamP||(mamP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/mammoth.browser.min.js';s.onload=ok;s.onerror=()=>{mamP=null;no()};document.head.appendChild(s)}));
 async function readFile(f){
   const ext=(f.name.split('.').pop()||'').toLowerCase();
   if(ext==='docx'){await mammothLoad();const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});return r.value.replace(/\n{3,}/g,'\n\n').trim()}
@@ -465,7 +552,7 @@ document.addEventListener('click',e=>{
       docsOf(c.id).forEach(d=>del('docs',d.id,true));del('cases',c.id,true);S.sel=null;render();toast('تم حذف القضية');return;
   }
 });
-$('#bImport').onclick=importDlg;$('#bBk').onclick=backupDlg;$('#bNew').onclick=()=>caseForm();$('#bHist').onclick=histDlg;
+$('#bImport').onclick=importDlg;$('#bBk').onclick=backupDlg;$('#bAcc').onclick=accountDlg;$('#sync').onclick=()=>{if(!session)accountDlg()};$('#bNew').onclick=()=>caseForm();$('#bHist').onclick=histDlg;
 
 /* ---------- lock: PIN + biometrics (WebAuthn) ---------- */
 const LK=(()=>{try{return JSON.parse(localStorage.getItem('diwan_lock')||'null')}catch(e){return null}})()||{};
@@ -502,7 +589,7 @@ async function enrollBio(){
 }
 function offerBio(){open(`<h2>الدخول بالبصمة</h2><p class="mu" style="margin:0">فعّل Touch ID أو Face ID أو Windows Hello لفتح الديوان بلمسة. يبقى الرمز بديلاً دائماً.</p><div class="bar"><button class="pri" id="eb">تفعيل البصمة</button><button data-x>لاحقاً</button></div>`);$('#eb').onclick=async()=>{if(await enrollBio())close()}}
 $('#fpBtn').onclick=bio;$('#skipLock').onclick=unlock;
-$('#bSet').onclick=()=>open(`<h2>الأمان</h2><div class="mu">رمز الدخول: ${LK.pin?'مفعّل':'غير مفعّل'} · البصمة: ${LK.cred?'مفعّلة':'غير مفعّلة'}</div><div class="mu" style="font-size:14px">القفل خاص بهذا الجهاز. بياناتك محفوظة داخل هذا الجهاز فقط ولا تُرفع لأي خادم، حتى لو فتح غيرك نفس الرابط.</div>
+$('#bSet').onclick=()=>open(`<h2>الأمان</h2><div class="mu">رمز الدخول: ${LK.pin?'مفعّل':'غير مفعّل'} · البصمة: ${LK.cred?'مفعّلة':'غير مفعّلة'}</div><div class="mu" style="font-size:14px">القفل خاص بهذا الجهاز. القفل خاص بكل جهاز. بياناتك لا يراها غيرك: محفوظة على الجهاز، ولو سجّلت الدخول تتزامن مع حسابك فقط.</div>
   <div class="bar">${LK.pin?'<button class="wine" id="lkNow">قفل الآن</button>':''}<button id="lkPin">${LK.pin?'تغيير الرمز':'إنشاء رمز'}</button><button id="lkBio">${LK.cred?'إعادة تسجيل البصمة':'تفعيل البصمة'}</button>${LK.cred?'<button id="lkOff">إيقاف البصمة</button>':''}<button data-x>إغلاق</button></div>`);
 document.addEventListener('click',async e=>{const id=e.target.id;
   if(id==='lkNow'){close();mode='unlock';showLock()}
