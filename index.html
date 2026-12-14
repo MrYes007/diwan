@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14060b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ديوان">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>ديوان القضايا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14060b;--pn:#200a13;--pn2:#2b0e1a;--ln:#43182a;--ink:#f7e9e4;--mu:#c6a2ab;--wine:#9b1f45;--acc:#2ee6cc;--acc2:#0b3b36}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,#4a0f25 0,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--pn2);border:1px solid var(--ln)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:#04201c;border-color:var(--acc);font-weight:600}
+.wine{background:var(--wine);border-color:var(--wine);color:#fff;font-weight:600}
+input,select,textarea{font-size:16px;background:#12050a;border:1px solid var(--ln);border-radius:12px;padding:10px 14px;min-height:44px;width:100%}
+mark{background:var(--acc);color:#04201c;border-radius:3px;padding:0 2px}
+.mu{color:var(--mu)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#lock{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:radial-gradient(900px 500px at 50% 0,#5a1230 0,transparent 70%),var(--bg)}
+#lock[hidden]{display:none}
+.lk{width:min(380px,100%);text-align:center;display:grid;gap:18px}
+.seal{width:96px;height:96px;margin:0 auto;border-radius:28px;background:var(--wine);display:grid;place-items:center;box-shadow:0 20px 60px #9b1f4566}
+.lk h1{font-size:40px}
+.dots{display:flex;gap:14px;justify-content:center}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--mu)}
+.dots i.on{background:var(--acc);border-color:var(--acc)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;direction:ltr}
+.pad button{min-height:64px;font-size:24px;border-radius:50%;width:64px;margin:auto;padding:0}
+.fp{display:flex;gap:10px;align-items:center;justify-content:center;min-height:56px;font-size:18px}
+.err{color:#ff8fa8;min-height:1.6em}
+</style>
+<div id="lock" hidden>
+  <div class="lk">
+    <div class="seal"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v18M5 7h14M7 7l-3 7a3 3 0 0 0 6 0L7 7zm10 0l-3 7a3 3 0 0 0 6 0l-3-7zM8 21h8"/></svg></div>
+    <h1>ديوان القضايا</h1>
+    <div id="lkMsg" class="mu">أدخل رمز الدخول</div>
+    <div class="dots" id="dots"></div>
+    <div class="pad" id="pad"></div>
+    <button class="fp wine" id="fpBtn" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 11v3a8 8 0 0 1-1 4M8 12a4 4 0 0 1 8 0v2a12 12 0 0 1-1 5M5 15c.6-1 1-2 1-3a6 6 0 0 1 10-4.5M18.5 9.5A6 6 0 0 1 19 12v1M3.5 9A9 9 0 0 1 20 7"/></svg>افتح بالبصمة</button>
+    <div class="err" id="lkErr"></div>
+    <button id="skipLock" hidden style="background:none;border:0" class="mu">تخطي الآن</button>
+  </div>
+</div>
+
+<style>
+header{padding-top:env(safe-area-inset-top);padding-inline:env(safe-area-inset-right) env(safe-area-inset-left);position:sticky;top:0;z-index:5;background:#14060bee;backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+.hd{max-width:1400px;margin:auto;padding:12px 16px;display:grid;gap:10px}
+.r1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto}
+.brand b{width:40px;height:40px;border-radius:12px;background:var(--wine);display:grid;place-items:center}
+.brand h1{font-size:26px}
+.sync{font-size:13px;color:var(--mu)}
+.sr{position:relative}
+.sr input{padding-inline-start:46px;min-height:52px;font-size:17px;border-radius:16px;background:var(--pn)}
+.sr svg{position:absolute;inset-inline-start:14px;top:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chips button{flex:none;min-height:36px;border-radius:999px;font-size:14px;padding:0 14px}
+.chips button.on{background:var(--acc);color:#04201c;border-color:var(--acc)}
+</style>
+<header>
+  <div class="hd">
+    <div class="r1">
+      <div class="brand"><b><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M5 7h14M7 7l-3 7a3 3 0 0 0 6 0L7 7zm10 0l-3 7a3 3 0 0 0 6 0l-3-7zM8 21h8"/></svg></b><div><h1>ديوان القضايا</h1><div class="sync" id="sync">جاري التحميل…</div></div></div>
+      <button class="pri" id="bImport">استيراد ملفات</button>
+      <button id="bNew">قضية جديدة</button>
+      <button id="bHist">السجل</button>
+      <button id="bSet" aria-label="الأمان">الأمان</button>
+      <button id="bBk">نسخة احتياطية</button>
+      <button id="bInstall" hidden>تثبيت التطبيق</button>
+    </div>
+    <div class="sr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c6a2ab" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="ابحث باسم الموكل، الخصم، رقم القضية، تاريخ الجلسة، النوع أو جملة من مذكرة…" autocomplete="off"></div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<style>
+.wrap{max-width:1400px;margin:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start}
+aside{background:var(--pn);border:1px solid var(--ln);border-radius:20px;overflow:hidden;position:sticky;top:180px;max-height:calc(100vh - 196px);display:flex;flex-direction:column}
+aside .ah{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ln)}
+aside .ah h2{font-size:20px}
+#list{overflow:auto}
+.ci{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--ln);border-radius:0;background:none;padding:12px 16px;min-height:0}
+.ci.on{background:var(--pn2);box-shadow:inset -4px 0 0 var(--acc)}
+.ci .n{font-weight:600}
+.ci .m{font-size:13px;color:var(--mu);display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.tag{font-size:12px;padding:1px 9px;border-radius:999px;background:var(--acc2);color:var(--acc)}
+.tag.w{background:#4a1023;color:#ffb3c6}
+main{min-height:60vh}
+.back{display:none}
+@media(max-width:820px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ aside{position:static;max-height:none}
+ body.case aside{display:none}
+ body:not(.case) main{display:none}
+ body.searching main{display:block}body.searching aside{display:none}
+ .back{display:inline-flex;align-items:center;margin-bottom:12px}
+}
+</style>
+<div class="wrap">
+  <aside><div class="ah"><h2>القضايا</h2><span class="mu" id="cnt"></span></div><div id="list"></div></aside>
+  <main id="main"></main>
+</div>
+
+<style>
+.hero{border-radius:24px;padding:28px;background:linear-gradient(135deg,#7d1838,#3a0b1c 70%);border:1px solid #a0284f;display:grid;gap:14px}
+.hero h2{font-size:clamp(30px,5vw,46px)}
+.hero p{margin:0;max-width:60ch;color:#f3d6dd}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:6px}
+.stats div{background:#0006;border-radius:16px;padding:12px 14px}
+.stats b{display:block;font-size:30px;font-family:"Reem Kufi";color:var(--acc)}
+.sec{margin-top:18px;background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:18px}
+.sec h3{font-size:20px;margin-bottom:10px}
+.row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--ln);flex-wrap:wrap}
+.row:first-of-type{border-top:0}
+.dt{font-family:"Reem Kufi";color:var(--acc);min-width:96px}
+.lnk{background:none;border:0;padding:0;min-height:0;text-align:start;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--wine);text-underline-offset:4px}
+.ch{background:linear-gradient(135deg,#5e1129,#2a0a16);border:1px solid #7d1d3e;border-radius:24px;padding:22px;display:grid;gap:12px}
+.ch h2{font-size:clamp(26px,4vw,40px)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kv div{background:#0005;border-radius:14px;padding:10px 12px}
+.kv span{display:block;font-size:13px;color:var(--mu)}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:18px 0 12px}
+.tabs button{flex:none;border-radius:14px;min-height:48px;font-weight:600}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs em{font-style:normal;font-size:13px;margin-inline-start:6px;opacity:.7}
+.doc{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;margin-bottom:8px;min-height:64px}
+.doc .ic{width:40px;height:48px;flex:none;border-radius:8px;background:#1f4fbf;display:grid;place-items:center;font:700 13px sans-serif;color:#fff}
+.doc .ic.p{background:#b8860b}.doc .ic.a{background:#127a6c}.doc .ic.o{background:#555}
+.doc .t{flex:1}.doc .t div:first-child{font-weight:600;overflow-wrap:anywhere}
+.snip{font-size:14px;color:var(--mu);margin-top:4px}
+.empty{text-align:center;padding:40px 16px;color:var(--mu)}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+
+<style>
+#dlg{position:fixed;inset:0;z-index:40;background:#000a;display:grid;place-items:center;padding:12px}
+#dlg[hidden]{display:none}
+.box{width:min(760px,100%);max-height:calc(100vh - 24px);overflow:auto;background:var(--pn);border:1px solid var(--ln);border-radius:22px;padding:20px;display:grid;gap:14px}
+.box h2{font-size:26px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mu)}
+.drop{border:2px dashed var(--ln);border-radius:18px;padding:28px;text-align:center;display:grid;gap:12px;justify-items:center}
+.drop.ov{border-color:var(--acc);background:#2ee6cc11}
+.prog{height:10px;border-radius:9px;background:#0006;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);width:0}
+.txt{background:#12050a;border-radius:14px;padding:16px;white-space:pre-wrap;line-height:1.9;max-height:55vh;overflow:auto}
+.grp{border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:10px}
+.grp h4{margin:0 0 6px;font-size:16px}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.fr select{min-height:38px;padding:4px 8px;font-size:14px}
+#toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:fit-content;max-width:90vw;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:60;font-weight:600}
+#toast[hidden]{display:none}
+</style>
+<footer style="text-align:center;color:var(--mu);font-size:13px;padding:8px 0 24px">ديوان القضايا · v1.0</footer>
+<div id="dlg" hidden><div class="box" id="box"></div></div>
+<div id="toast" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dig=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const strip=s=>dig(s).replace(/[\u064B-\u0652\u0640]/g,'');
+const nc=c=>({'أ':'ا','إ':'ا','آ':'ا','ة':'ه','ى':'ي'}[c]||c).toLowerCase();
+const norm=s=>[...strip(s)].map(nc).join('');
+const FOLD={memos:'المذكرات',portfolios:'الحوافظ',attendance:'نوتة الحضور',other:'أخرى'};
+const ICN={memos:['مذكرة',''],portfolios:['حافظة','p'],attendance:['نوتة','a'],other:['ملف','o']};
+const TYPES=['مدني','جنح','جنايات','أسرة','عمال','إداري','اقتصادي/تجاري','إيجارات','أخرى'];
+const FILT=[['all','الكل'],['client','الموكل'],['opp','الخصم'],['no','رقم القضية'],['date','تاريخ الجلسة'],['type','النوع'],['text','مضمون الملفات']];
+const S={cases:{},docs:{},imports:{},sel:null,tab:'memos',q:'',f:'all',ready:false};
+let db=null,base=null,local=false;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=iso=>{if(!iso)return '';const[y,m,d]=iso.split('-');return `${+d}/${+m}/${y}`};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)};
+
+/* ---------- storage: IndexedDB on this device ---------- */
+let idb=null;
+const idbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open('diwan',1);r.onupgradeneeded=()=>{for(const k of['cases','docs','imports'])r.result.createObjectStore(k,{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(k,m,f)=>new Promise((ok,no)=>{const t=idb.transaction(k,m);const r=f(t.objectStore(k));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)});
+async function put(k,o,quiet){S[k][o.id]=o;if(!quiet)render();try{await tx(k,'readwrite',s=>s.put(o))}catch(e){toast('تعذّر الحفظ: '+(e?.name==='QuotaExceededError'?'المساحة ممتلئة':'خطأ في التخزين'))}}
+async function del(k,id,quiet){delete S[k][id];if(!quiet)render();try{await tx(k,'readwrite',s=>s.delete(id))}catch(e){}}
+(async()=>{
+  try{idb=await idbOpen();for(const k of['cases','docs','imports']){const all=await tx(k,'readonly',s=>s.getAll());S[k]=Object.fromEntries((all||[]).map(o=>[o.id,o]))}
+    $('#sync').textContent='محفوظ على هذا الجهاز · يعمل بدون إنترنت';
+    try{navigator.storage?.persist?.()}catch(e){}
+  }catch(e){$('#sync').textContent='التخزين غير متاح في هذا المتصفح'}
+  S.ready=true;render();
+})();
+{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ if(ios&&!sa){let seen=0;try{seen=localStorage.getItem('diwan_tip')}catch(e){}if(!seen)setTimeout(()=>{open(`<h2>ثبّت الديوان على الآيفون</h2><p style="margin:0">من سفاري اضغط زر المشاركة <b>⬆︎</b> ثم <b>«إضافة إلى الشاشة الرئيسية»</b>. سيفتح بعدها كتطبيق مستقل، ويعمل بدون إنترنت، ويُقفل ببصمة الوجه.</p><div class="bar"><button class="pri" data-x>تمام</button></div>`);try{localStorage.setItem('diwan_tip','1')}catch(e){}},900)}}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const b=$('#bInstall');b.hidden=false;b.onclick=()=>{deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{b.hidden=true;deferredInstall=null})}});
+
+/* ---------- backup ---------- */
+function backupDlg(){
+  open(`<h2>النسخ الاحتياطي</h2><p class="mu" style="margin:0">بياناتك محفوظة على هذا الجهاز فقط. خذ نسخة احتياطية بانتظام، واستخدمها كذلك لنقل الديوان من الكمبيوتر إلى الآيفون أو العكس.</p>
+  <div class="bar"><button class="pri" id="bkOut">تنزيل نسخة احتياطية</button><label style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--ln);cursor:pointer">استرجاع من نسخة<input id="bkIn" type="file" accept=".json,application/json" hidden></label><button data-x>إغلاق</button></div><div id="bkMsg" class="mu"></div>`);
+  $('#bkOut').onclick=()=>{const data=JSON.stringify({app:'diwan',v:1,at:Date.now(),cases:S.cases,docs:S.docs,imports:S.imports});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='diwan-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('تم تجهيز النسخة الاحتياطية')};
+  $('#bkIn').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.app!=='diwan')throw 0;let n=0;for(const k of['cases','docs','imports'])for(const o of Object.values(d[k]||{})){await put(k,o,true);n++}render();$('#bkMsg').textContent=`تم استرجاع ${Object.keys(d.cases||{}).length} قضية و${Object.keys(d.docs||{}).length} ملف (دُمجت مع الموجود).`}catch(err){$('#bkMsg').textContent='الملف غير صالح كنسخة احتياطية للديوان'}};
+}
+
+/* ---------- helpers ---------- */
+const docsOf=id=>Object.values(S.docs).filter(d=>d.caseId===id);
+const cname=c=>c.inbox?'غير مصنّف':(c.client?(c.client+(c.opponent?' ضد '+c.opponent:'')):(c.title||c.number||'قضية بدون اسم'));
+const nextS=c=>(c.sessions||[]).map(s=>s.date).filter(d=>d>=today()).sort()[0];
+function snippet(text,nq,len=90){
+  const map=[];let n='';const s=String(text||'');
+  for(let i=0;i<s.length;i++){const ch=s[i];if(/[\u064B-\u0652\u0640]/.test(ch))continue;n+=nc(dig(ch));map.push(i)}
+  const i=n.indexOf(nq);if(i<0)return '';
+  const a=map[i],b=map[i+nq.length-1]+1,st=Math.max(0,a-len),en=Math.min(s.length,b+len);
+  return (st?'…':'')+esc(s.slice(st,a))+'<mark>'+esc(s.slice(a,b))+'</mark>'+esc(s.slice(b,en))+(en<s.length?'…':'');
+}
+function qDate(q){const m=dig(q).match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=2000;return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}
+function search(){
+  const raw=S.q.trim();if(!raw)return null;const nq=norm(raw),dq=qDate(raw),f=S.f,cs=[],ds=[];
+  for(const c of Object.values(S.cases)){
+    const F={client:c.client,opp:c.opponent,no:c.number,type:(c.type||'')+' '+(c.court||''),date:(c.sessions||[]).map(s=>s.date+' '+fmt(s.date)).join(' ')};
+    for(const[k,v]of Object.entries(F)){if(f!=='all'&&f!==k)continue;const nv=norm(v);if(nv.includes(nq)||(dq&&k==='date'&&nv.includes(dq))){cs.push({c,k});break}}
+  }
+  if(f==='all'||f==='text')for(const d of Object.values(S.docs)){const sn=snippet(d.text,nq);if(sn||norm(d.name).includes(nq))ds.push({d,sn})}
+  return{cs,ds};
+}
+
+/* ---------- render ---------- */
+function render(){
+  $('#chips').innerHTML=FILT.map(([k,l])=>`<button data-f="${k}" class="${S.f===k?'on':''}">${l}</button>`).join('');
+  const all=Object.values(S.cases).sort((a,b)=>(b.inbox?-1:0)||(nextS(a)||'9').localeCompare(nextS(b)||'9')||(b.created||0)-(a.created||0));
+  $('#cnt').textContent=all.length?all.length+' قضية':'';
+  $('#list').innerHTML=all.length?all.map(c=>{const n=nextS(c),k=docsOf(c.id).length;return `<button class="ci ${S.sel===c.id?'on':''}" data-c="${esc(c.id)}"><div class="n">${esc(cname(c))}</div><div class="m">${c.number?`<span>${esc(c.number)}</span>`:''}${c.type?`<span class="tag">${esc(c.type)}</span>`:''}${n?`<span class="tag w">جلسة ${esc(fmt(n))}</span>`:''}<span>${k} ملف</span></div></button>`}).join(''):`<div class="empty">${S.ready?'لا توجد قضايا بعد':'جاري التحميل…'}</div>`;
+  const r=search();document.body.classList.toggle('searching',!!r);document.body.classList.toggle('case',!!S.sel);
+  $('#main').innerHTML=r?vSearch(r):S.sel&&S.cases[S.sel]?vCase(S.cases[S.sel]):vHome(all);
+}
+function docRow(d,sn){const[l,c]=ICN[d.folder]||ICN.other,cs=S.cases[d.caseId];return `<button class="doc" data-d="${esc(d.id)}"><span class="ic ${c}">${l}</span><span class="t"><div>${esc(d.name)}</div><div class="snip">${cs?esc(cname(cs))+' · ':''}${FOLD[d.folder]||''}</div>${sn?`<div class="snip">${sn}</div>`:''}</span></button>`}
+function vHome(all){
+  const up=[];for(const c of all)for(const s of c.sessions||[])if(s.date>=today())up.push({c,s});up.sort((a,b)=>a.s.date.localeCompare(b.s.date));
+  const nd=Object.keys(S.docs).length,ni=Object.keys(S.imports).length;
+  return `<section class="hero"><h2>${all.length?'مكتبك كله في ملف واحد':'ابدأ بإدخال ملفاتك'}</h2><p>${all.length?'كل قضية لها مذكراتها وحوافظها ونوتة حضورها. ابحث بأي اسم أو رقم أو جملة من أي مذكرة.':'ارفع مجلد ملفات الوورد كما هو، والتطبيق يقرأ كل ملف ويستخرج رقم القضية والموكل والخصم والنوع وتاريخ الجلسة، ثم يضعه في ملف قضيته. كل شيء يتم داخل جهازك.'}</p>
+  <div class="bar"><button class="pri" data-a="import">استيراد ملفات أو مجلد</button>${all.length?'':'<button data-a="demo">جرّب ببيانات نموذجية</button>'}</div>
+  <div class="stats"><div><b>${all.length}</b>قضية</div><div><b>${nd}</b>مستند</div><div><b>${up.length}</b>جلسة قادمة</div><div><b>${ni}</b>عملية استيراد</div></div></section>
+  <section class="sec"><h3>الجلسات القادمة</h3>${up.length?up.slice(0,12).map(({c,s})=>`<div class="row"><span class="dt">${esc(fmt(s.date))}</span><button class="lnk" data-c="${esc(c.id)}">${esc(cname(c))}</button><span class="mu">${esc(s.note||c.court||'')}</span></div>`).join(''):'<div class="mu">لا توجد جلسات قادمة مسجّلة.</div>'}</section>`;
+}
+function vCase(c){
+  const ds=docsOf(c.id),cnt=k=>ds.filter(d=>(d.folder||'other')===k).length;
+  const shown=ds.filter(d=>(d.folder||'other')===S.tab).sort((a,b)=>(b.added||0)-(a.added||0));
+  const ss=[...(c.sessions||[])].sort((a,b)=>b.date.localeCompare(a.date));
+  return `<button class="back" data-a="back">→ كل القضايا</button>
+  <section class="ch"><h2>${esc(cname(c))}</h2>
+  <div class="kv"><div><span>رقم القضية</span>${esc(c.number||'—')}</div><div><span>الموكل</span>${esc(c.client||'—')}</div><div><span>الخصم</span>${esc(c.opponent||'—')}</div><div><span>النوع</span>${esc(c.type||'—')}</div><div><span>المحكمة</span>${esc(c.court||'—')}</div><div><span>الجلسة القادمة</span>${esc(fmt(nextS(c))||'—')}</div></div>
+  ${c.notes?`<div class="mu">${esc(c.notes)}</div>`:''}
+  <div class="bar"><button data-a="edit">تعديل البيانات</button><button data-a="sess">إضافة جلسة</button><label style="display:contents"><span class="mu" hidden>إضافة</span></label><button class="pri" data-a="add">إضافة ملفات إلى ${FOLD[S.tab]}</button></div></section>
+  <div class="tabs">${Object.entries(FOLD).map(([k,l])=>`<button data-t="${k}" class="${S.tab===k?'on':''}">${l}<em>${cnt(k)}</em></button>`).join('')}</div>
+  ${shown.length?shown.map(d=>docRow(d)).join(''):`<div class="empty">لا توجد ملفات في ${FOLD[S.tab]} بعد</div>`}
+  <section class="sec"><h3>سجل الجلسات</h3>${ss.length?ss.map((s,i)=>`<div class="row"><span class="dt">${esc(fmt(s.date))}</span><span style="flex:1">${esc(s.note||'')}</span><button data-rs="${esc(s.date)}|${i}" aria-label="حذف الجلسة">حذف</button></div>`).join(''):'<div class="mu">لم تُسجّل جلسات.</div>'}</section>
+  <div class="bar" style="margin-top:14px"><button data-a="delcase">حذف القضية</button></div>`;
+}
+function vSearch({cs,ds}){
+  const L={client:'الموكل',opp:'الخصم',no:'رقم القضية',type:'النوع',date:'تاريخ الجلسة'};
+  return `<button class="back" data-a="clr">→ إلغاء البحث</button><section class="sec" style="margin-top:0"><h3>القضايا (${cs.length})</h3>${cs.length?cs.map(({c,k})=>`<div class="row"><button class="lnk" data-c="${esc(c.id)}">${esc(cname(c))}</button><span class="tag">${L[k]}</span><span class="mu">${esc(c.number||'')}</span></div>`).join(''):'<div class="mu">لا توجد قضايا مطابقة.</div>'}</section>
+  <section class="sec"><h3>داخل الملفات (${ds.length})</h3>${ds.length?ds.slice(0,200).map(({d,sn})=>docRow(d,sn)).join(''):'<div class="mu">لا توجد ملفات تحتوي على هذا النص.</div>'}</section>`;
+}
+
+/* ---------- dialog ---------- */
+const open=h=>{$('#box').innerHTML=h;$('#dlg').hidden=false;$('#box').scrollTop=0};
+const close=()=>{$('#dlg').hidden=true;$('#box').innerHTML=''};
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').hidden)close()});
+
+function caseForm(c){
+  c=c||{};open(`<h2>${c.id?'تعديل القضية':'قضية جديدة'}</h2><form id="cf" class="fg">
+  <label>رقم القضية<input name="number" value="${esc(c.number)}" placeholder="مثال: 1234 لسنة 2025"></label>
+  <label>الموكل<input name="client" value="${esc(c.client)}"></label>
+  <label>الخصم<input name="opponent" value="${esc(c.opponent)}"></label>
+  <label>النوع<select name="type"><option value=""></option>${TYPES.map(t=>`<option ${c.type===t?'selected':''}>${t}</option>`).join('')}</select></label>
+  <label>المحكمة<input name="court" value="${esc(c.court)}"></label>
+  <label style="grid-column:1/-1">ملاحظات<textarea name="notes" rows="3">${esc(c.notes)}</textarea></label>
+  <div class="bar"><button class="pri">حفظ</button><button type="button" data-x>إلغاء</button></div></form>`);
+  $('#cf').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const o={...c,...f,id:c.id||'c'+uid(),sessions:c.sessions||[],created:c.created||Date.now()};delete o.inbox;if(c.inbox&&!f.client&&!f.number)o.inbox=true;put('cases',o);S.sel=o.id;close();render()};
+}
+function sessForm(c){
+  open(`<h2>إضافة جلسة</h2><form id="sf" class="fg"><label>تاريخ الجلسة<input type="date" name="date" required value="${today()}"></label><label>ملاحظة / القرار<input name="note" placeholder="مثال: للإطلاع والمذكرات"></label><div class="bar"><button class="pri">حفظ</button><button type="button" data-x>إلغاء</button></div></form>`);
+  $('#sf').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));put('cases',{...c,sessions:[...(c.sessions||[]),{date:f.date,note:f.note}]});close()};
+}
+function docView(d){
+  const cs=Object.values(S.cases);let body=esc(d.text||'(لا يوجد نص مستخرج)');
+  const nq=S.q.trim();if(nq){const re=new RegExp(nq.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g');body=body.replace(re,m=>'<mark>'+m+'</mark>')}
+  open(`<h2 style="overflow-wrap:anywhere">${esc(d.name)}</h2>
+  <div class="fg"><label>القسم<select id="dvF">${Object.entries(FOLD).map(([k,l])=>`<option value="${k}" ${d.folder===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label>القضية<select id="dvC">${cs.map(c=>`<option value="${esc(c.id)}" ${d.caseId===c.id?'selected':''}>${esc(cname(c))}</option>`).join('')}</select></label></div>
+  <div class="mu" style="font-size:13px">أُضيف ${esc(new Date(d.added||Date.now()).toLocaleString('ar-EG'))}${d.path?' · من: '+esc(d.path):''}</div>
+  <div class="txt">${body}</div>
+  <div class="bar"><button class="pri" id="dvS">حفظ النقل</button><button id="dvCp">نسخ النص</button><button id="dvD">حذف الملف</button><button data-x>إغلاق</button></div>`);
+  $('#dvS').onclick=()=>{put('docs',{...d,folder:$('#dvF').value,caseId:$('#dvC').value});toast('تم الحفظ');close()};
+  $('#dvCp').onclick=()=>navigator.clipboard.writeText(d.text||'').then(()=>toast('تم النسخ')).catch(()=>toast('تعذّر النسخ'));
+  $('#dvD').onclick=()=>{if($('#dvD').dataset.ok){del('docs',d.id);close();toast('تم الحذف')}else{$('#dvD').dataset.ok=1;$('#dvD').textContent='اضغط مرة أخرى للتأكيد'}};
+}
+
+/* ---------- parsing & classifying ---------- */
+let mamP=null;
+const mammothLoad=()=>mamP||(mamP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';s.onload=ok;s.onerror=()=>{mamP=null;no()};document.head.appendChild(s)}));
+async function readFile(f){
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(ext==='docx'){await mammothLoad();const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});return r.value.replace(/\n{3,}/g,'\n\n').trim()}
+  if(ext==='txt')return (await f.text()).trim();
+  return null;
+}
+const yr=y=>{y=+y;return y<100?(y<50?2000+y:1900+y):y};
+const STOPW=/\s(المدعي|المدعى|المدعية|المستأنف|المستانف|المتهم|الطاعن|المطعون|بصفته|بصفتها|المقيم|المقيمه|المقيمة|ومحله|ومحلها|وآخرين|واخرين|وآخر|الكائن|عن نفسه|ضد|و?المعلن)(\s|$).*/;
+const cleanName=s=>{if(!s)return '';s=s.replace(STOPW,'').replace(/^[\s\/:.]+|[\s\/:.]+$/g,'').replace(/\s+/g,' ');return s.split(' ').slice(0,4).join(' ')};
+function classify(name,path,text){
+  const t=strip(text).slice(0,6000),nn=norm(name),nh=norm(t.slice(0,3000)),pn=norm(path||'');
+  const has=(re,s)=>re.test(s);
+  let folder=has(/حافظ/,nn)?'portfolios':has(/مذكر/,nn)?'memos':has(/(نوت|حضور|رول|اجند|محضر)/,nn)?'attendance':
+    has(/حافظ/,pn)?'portfolios':has(/مذكر/,pn)?'memos':has(/(نوت|حضور|رول)/,pn)?'attendance':
+    has(/حافظه\s*(ب|ال)?مستندات/,nh)?'portfolios':has(/مذكره/,nh)?'memos':has(/(نوته|محضر جلسه|حضور)/,nh)?'attendance':'other';
+  const src=dig(name)+' \n'+t;
+  let number='';let m=src.match(/(\d{1,7})\s*لسن[ةه]\s*(\d{2,4})/);if(m)number=`${m[1]} لسنة ${yr(m[2])}`;
+  else{m=dig(name).match(/(\d{1,7})\s*[\/\-_]\s*((?:19|20)\d{2})/);if(m)number=`${m[1]} لسنة ${m[2]}`}
+  const pc=t.match(/(?:لصالح|بدفاع|الموكل|(?:المدعي|المدعية)(?!\s*عليه)|(?:المستأنف|المستانف)(?!\s*ضد)|الطاعن[ةه]?|مقدم[ةه] من)\s*[:\/]?\s*(?:(?:السيد[ةه]?|الأستاذ[ةه]?|السادة)\s*[\/:]?\s*)?([^\n\r،,:\-\(\)0-9]{3,60})/);
+  const po=t.match(/(?:\sضد|^ضد|المدعى عليه|المدعي عليه|المدعى عليها|(?:المستأنف|المستانف) ضد[هه]|المطعون ضد[هه]|المشكو في حق[هه])\s*[:\/]?\s*(?:(?:السيد[ةه]?|الأستاذ[ةه]?|السادة)\s*[\/:]?\s*)?([^\n\r،,:\-\(\)0-9]{3,60})/m);
+  const TY=[[/جنايات/,'جنايات'],[/جنح/,'جنح'],[/(اسره|احوال شخصيه|نفقه|طلاق|خلع|حضانه)/,'أسرة'],[/(عمال|عمالي)/,'عمال'],[/(مجلس الدوله|القضاء الاداري|اداري)/,'إداري'],[/(اقتصاديه|تجاري)/,'اقتصادي/تجاري'],[/ايجار/,'إيجارات'],[/(مدني|تعويض|صحه توقيع|صحه ونفاذ)/,'مدني']];
+  const type=(TY.find(([re])=>re.test(nh+' '+nn))||[])[1]||'';
+  const ct=t.match(/(محكم[ةه]\s+[^\n\r،,.:]{3,60})/);
+  const sd=src.match(/جلس[ةه][^0-9\n]{0,30}(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/);
+  const parts=(path||'').split('/').filter(Boolean);parts.pop();
+  let dir=parts.length>1?parts[parts.length-1]:'';
+  if(dir&&/(مذكر|حافظ|نوت|حضور)/.test(norm(dir)))dir=parts.length>2?parts[parts.length-2]:'';
+  return{folder,number,client:cleanName(pc?.[1]),opponent:cleanName(po?.[1]),type,court:ct?ct[1].trim().split(/\s+/).slice(0,6).join(' '):'',session:sd?`${yr(sd[3])}-${sd[2].padStart(2,'0')}-${sd[1].padStart(2,'0')}`:'',dir};
+}
+
+/* ---------- import ---------- */
+let PEND=null;
+function importDlg(){
+  open(`<h2>استيراد الملفات</h2><p class="mu" style="margin:0">اختر ملفات الوورد (.docx) أو مجلداً كاملاً. التطبيق يقرأ كل ملف، ويستخرج رقم القضية والموكل والخصم والنوع وتاريخ الجلسة، ويوزّعه على المذكرات أو الحوافظ أو نوتة الحضور. تراجع النتيجة قبل الحفظ.</p>
+  <div class="drop" id="drop"><b>اسحب الملفات أو المجلد هنا</b><div class="bar"><label class="pri" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--acc);color:#04201c;font-weight:600;cursor:pointer">اختيار ملفات<input id="fi" type="file" multiple accept=".docx,.txt" hidden></label><label style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--ln);color:var(--ink);cursor:pointer">اختيار مجلد<input id="fd" type="file" webkitdirectory multiple hidden></label></div><span class="mu" style="font-size:13px">ملفات .doc القديمة: احفظها أولاً بصيغة .docx من الوورد.</span></div>
+  <div id="ip"></div><div class="bar"><button data-x>إغلاق</button></div>`);
+  $('#fi').onchange=e=>run([...e.target.files]);$('#fd').onchange=e=>run([...e.target.files]);
+  const dp=$('#drop');dp.ondragover=e=>{e.preventDefault();dp.classList.add('ov')};dp.ondragleave=()=>dp.classList.remove('ov');
+  dp.ondrop=async e=>{e.preventDefault();dp.classList.remove('ov');const out=[];const walk=async(en,p)=>{if(en.isFile)await new Promise(r=>en.file(f=>{f._p=p+f.name;out.push(f);r()},r));else if(en.isDirectory){const rd=en.createReader();let b;do{b=await new Promise(r=>rd.readEntries(r,()=>r([])));for(const x of b)await walk(x,p+en.name+'/')}while(b.length)}};
+    const its=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry?.()).filter(Boolean);if(its.length){for(const x of its)await walk(x,'')}else out.push(...e.dataTransfer.files);run(out)};
+}
+async function run(files){
+  files=files.filter(f=>!f.name.startsWith('~$')&&!f.name.startsWith('.'));if(!files.length)return;
+  const ip=$('#ip');ip.innerHTML=`<div class="mu" id="pt">جاري قراءة 0 من ${files.length}</div><div class="prog"><i id="pb"></i></div>`;
+  const items=[],skipped=[];
+  for(let i=0;i<files.length;i++){const f=files[i],path=f._p||f.webkitRelativePath||f.name;
+    try{const text=await readFile(f);if(text==null)skipped.push(f.name);else items.push({name:f.name,path,text:text.slice(0,180000),...classify(f.name,path,text)})}catch(e){skipped.push(f.name)}
+    $('#pt').textContent=`جاري قراءة ${i+1} من ${files.length}`;$('#pb').style.width=((i+1)/files.length*100)+'%';}
+  // group
+  const newC=new Map(),ex=Object.values(S.cases);
+  const find=(it)=>{const pool=[...ex,...newC.values()];
+    if(it.number){const n=norm(it.number);const c=pool.find(c=>c.number&&norm(c.number)===n);if(c)return c}
+    if(it.dir){const n=norm(it.dir);const c=pool.find(c=>c._dir===n||norm(c.title||'')===n);if(c)return c}
+    if(it.client){const n=norm(it.client);const c=pool.find(c=>!c.inbox&&c.client&&norm(c.client)===n&&(!it.number||!c.number));if(c)return c}
+    return null};
+  for(const it of items){
+    let c=find(it);
+    if(!c){
+      if(!it.number&&!it.dir&&!it.client){c=pool_inbox(newC,ex)}
+      else{c={id:'c'+uid(),number:it.number,client:it.client,opponent:it.opponent,type:it.type,court:it.court,title:it.dir||'',_dir:it.dir?norm(it.dir):'',sessions:[],created:Date.now(),_new:true};newC.set(c.id,c)}
+    }
+    it.caseId=c.id;
+  }
+  PEND={items,skipped,newC};previewImp();
+}
+function pool_inbox(newC,ex){let c=ex.find(c=>c.inbox)||[...newC.values()].find(c=>c.inbox);if(!c){c={id:'c'+uid(),inbox:true,title:'غير مصنّف',sessions:[],created:Date.now(),_new:true};newC.set(c.id,c)}return c}
+function previewImp(){
+  const{items,skipped,newC}=PEND,by={};items.forEach((it,i)=>(by[it.caseId]=by[it.caseId]||[]).push(i));
+  const get=id=>newC.get(id)||S.cases[id];
+  $('#ip').innerHTML=`<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div><b>${items.length}</b>ملف مقروء</div><div><b>${[...newC.values()].length}</b>قضية جديدة</div><div><b>${Object.keys(by).length}</b>قضية إجمالاً</div><div><b>${skipped.length}</b>تم تخطيه</div></div>
+  ${skipped.length?`<details><summary class="mu">ملفات لم تُقرأ (${skipped.length})</summary><div class="mu" style="font-size:13px">${skipped.map(esc).join('، ')}</div></details>`:''}
+  ${Object.entries(by).map(([cid,ix])=>{const c=get(cid);return `<div class="grp"><h4>${esc(cname(c))} ${c._new?'<span class="tag">جديدة</span>':'<span class="tag w">موجودة</span>'}</h4><div class="mu" style="font-size:13px">${[c.number,c.type,c.court].filter(Boolean).map(esc).join(' · ')}</div>${ix.map(i=>`<div class="fr"><span style="overflow-wrap:anywhere">${esc(items[i].name)}</span><select data-pi="${i}">${Object.entries(FOLD).map(([k,l])=>`<option value="${k}" ${items[i].folder===k?'selected':''}>${l}</option>`).join('')}</select></div>`).join('')}</div>`}).join('')}
+  ${items.length?'<div class="bar"><button class="pri" id="impOk">حفظ في الملفات</button></div>':''}`;
+  $('#ip').querySelectorAll('[data-pi]').forEach(s=>s.onchange=()=>PEND.items[+s.dataset.pi].folder=s.value);
+  if(items.length)$('#impOk').onclick=commitImp;
+}
+async function commitImp(){
+  const{items,newC}=PEND,imp={id:'i'+uid(),at:Date.now(),files:[],newCases:[]},touched={};
+  $('#impOk').disabled=true;$('#impOk').textContent='جاري الحفظ…';
+  for(const c of newC.values()){const o={...c};delete o._new;touched[o.id]=o;imp.newCases.push(o.id)}
+  for(const it of items){
+    const c=touched[it.caseId]||(touched[it.caseId]={...S.cases[it.caseId]});
+    if(!c.inbox){for(const k of['number','client','opponent','type','court'])if(!c[k]&&it[k])c[k]=it[k]}
+    if(it.session&&!(c.sessions||[]).some(s=>s.date===it.session))c.sessions=[...(c.sessions||[]),{date:it.session,note:it.folder==='attendance'?'من نوتة الحضور':'مذكور في '+it.name}];
+    const d={id:'d'+uid(),caseId:it.caseId,folder:it.folder,name:it.name,path:it.path,text:it.text,added:Date.now(),importId:imp.id};
+    imp.files.push({docId:d.id,name:d.name,caseId:d.caseId,folder:d.folder});
+    await put('docs',d,true);
+  }
+  for(const c of Object.values(touched))await put('cases',c,true);
+  await put('imports',imp,true);PEND=null;close();render();toast(`تم حفظ ${items.length} ملف`);
+}
+function histDlg(){
+  const L=Object.values(S.imports).sort((a,b)=>b.at-a.at);
+  open(`<h2>سجل الاستيراد</h2>${L.length?L.map(im=>{const by={};im.files.forEach(f=>(by[f.caseId]=by[f.caseId]||[]).push(f));return `<div class="grp"><h4>${esc(new Date(im.at).toLocaleString('ar-EG'))} ${im.undone?'<span class="tag w">تم التراجع</span>':''}</h4><div class="mu" style="font-size:14px">${im.files.length} ملف · ${Object.keys(by).length} قضية · ${(im.newCases||[]).length} جديدة</div>
+  <details><summary class="mu">عرض الملفات</summary>${Object.entries(by).map(([cid,fs])=>`<div style="margin-top:8px"><button class="lnk" data-hc="${esc(cid)}">${esc(S.cases[cid]?cname(S.cases[cid]):'قضية محذوفة')}</button>${fs.map(f=>`<div class="fr"><span>${S.docs[f.docId]?`<button class="lnk" style="font-weight:400" data-hd="${esc(f.docId)}">${esc(f.name)}</button>`:`<s class="mu">${esc(f.name)}</s>`}</span><span class="mu">${FOLD[f.folder]||''}</span></div>`).join('')}</div>`).join('')}</details>
+  ${im.undone?'':`<div class="bar" style="margin-top:8px"><button data-undo="${esc(im.id)}">التراجع عن هذا الاستيراد</button></div>`}</div>`}).join(''):'<div class="mu">لم يتم أي استيراد بعد.</div>'}<div class="bar"><button data-x>إغلاق</button></div>`);
+}
+async function undo(id,btn){
+  if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent='اضغط للتأكيد: سيُحذف كل ما أُضيف في هذا الاستيراد';return}
+  const im=S.imports[id];for(const f of im.files)if(S.docs[f.docId])await del('docs',f.docId,true);
+  for(const cid of im.newCases||[])if(S.cases[cid]&&!docsOf(cid).length)await del('cases',cid,true);
+  if(S.sel&&!S.cases[S.sel])S.sel=null;await put('imports',{...im,undone:true},true);render();histDlg();toast('تم التراجع');
+}
+async function addToCase(c,files){
+  let n=0;for(const f of files){try{const text=await readFile(f);if(text==null)continue;const cl=classify(f.name,'',text);
+    await put('docs',{id:'d'+uid(),caseId:c.id,folder:S.tab,name:f.name,text:text.slice(0,180000),added:Date.now()},true);n++;
+    if(cl.session&&!(c.sessions||[]).some(s=>s.date===cl.session)){c={...c,sessions:[...(c.sessions||[]),{date:cl.session,note:'مذكور في '+f.name}]};await put('cases',c,true)}}catch(e){}}
+  render();toast(n?`تمت إضافة ${n} ملف`:'لم تُقرأ أي ملفات (استخدم .docx)');
+}
+function demo(){
+  const mk=(n,cl,op,ty,ct,ss)=>({id:'c'+uid(),number:n,client:cl,opponent:op,type:ty,court:ct,sessions:ss,created:Date.now()});
+  const a=mk('1458 لسنة 2025','محمود عبد الرحمن سالم','شركة النور للمقاولات','مدني','محكمة الجيزة الابتدائية',[{date:'2026-12-21',note:'للمذكرات'},{date:'2026-11-09',note:'تأجيل للإطلاع'}]);
+  const b=mk('733 لسنة 2026','هالة فؤاد إبراهيم','أحمد سمير منصور','أسرة','محكمة الأسرة بمدينة نصر',[{date:'2027-01-05',note:'سماع الشهود'}]);
+  const c=mk('5021 لسنة 2026','كريم يوسف عطية','النيابة العامة','جنح','محكمة جنح قصر النيل',[{date:'2026-12-16',note:'المرافعة'}]);
+  [a,b,c].forEach(x=>put('cases',x,true));
+  const D=(cs,f,n,t)=>put('docs',{id:'d'+uid(),caseId:cs.id,folder:f,name:n,text:t,added:Date.now()},true);
+  D(a,'memos','مذكرة دفاع - محمود سالم.docx','مذكرة بدفاع السيد/ محمود عبد الرحمن سالم المدعي\nضد\nشركة النور للمقاولات المدعى عليها\nفي الدعوى رقم 1458 لسنة 2025 مدني كلي الجيزة والمحدد لنظرها جلسة 21/12/2026\n\nالوقائع: تعاقد المدعي مع الشركة المدعى عليها على تشطيب الوحدة السكنية وتقاعست الشركة عن التسليم في الميعاد المتفق عليه، مما ألحق به أضراراً مادية وأدبية.\n\nالطلبات: إلزام المدعى عليها بأداء مبلغ التعويض المناسب مع المصروفات ومقابل أتعاب المحاماة.');
+  D(a,'portfolios','حافظة مستندات 1.docx','حافظة مستندات مقدمة من المدعي\n1- صورة طبق الأصل من عقد المقاولة المؤرخ 3/2/2024\n2- إنذار رسمي على يد محضر بتاريخ 10/9/2024\n3- تقرير خبير استشاري بالأعمال الناقصة');
+  D(a,'attendance','نوتة حضور - محمود سالم.docx','جلسة 9/11/2026: حضرنا وقدمنا حافظة مستندات، وقررت المحكمة التأجيل لجلسة 21/12/2026 للمذكرات.');
+  D(b,'memos','مذكرة نفقة - هالة فؤاد.docx','مذكرة بدفاع السيدة/ هالة فؤاد إبراهيم المدعية ضد أحمد سمير منصور المدعى عليه في الدعوى رقم 733 لسنة 2026 أسرة مدينة نصر.\nتلتمس المدعية الحكم بفرض نفقة زوجية ونفقة صغار بأنواعها، لثبوت يسار المدعى عليه بالمستندات المقدمة.');
+  D(c,'memos','مذكرة دفاع جنحة - كريم عطية.docx','مذكرة بدفاع المتهم كريم يوسف عطية في الجنحة رقم 5021 لسنة 2026 جنح قصر النيل\nالدفع ببطلان القبض والتفتيش لانتفاء حالة التلبس، والدفع بانتفاء أركان الجريمة.');
+  setTimeout(render,50);toast('أُضيفت بيانات نموذجية للتجربة');
+}
+
+/* ---------- events ---------- */
+let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;render()},180)});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-x]');if(!t)return;const ds=t.dataset;
+  if('x' in ds)return close();
+  if(ds.f){S.f=ds.f;render();return}
+  if(ds.c||ds.hc){S.sel=ds.c||ds.hc;S.q='';$('#q').value='';if(ds.hc)close();render();scrollTo({top:0});return}
+  if(ds.d)return docView(S.docs[ds.d]);
+  if(ds.hd){const d=S.docs[ds.hd];close();return docView(d)}
+  if(ds.t){S.tab=ds.t;render();return}
+  if(ds.undo)return undo(ds.undo,t);
+  const c=S.cases[S.sel];
+  if(ds.rs&&c){const[dt,i]=ds.rs.split('|');const ss=[...c.sessions].sort((a,b)=>b.date.localeCompare(a.date));ss.splice(+i,1);put('cases',{...c,sessions:ss});return}
+  switch(ds.a){
+    case 'import':return importDlg();
+    case 'demo':return demo();
+    case 'back':S.sel=null;render();return;
+    case 'clr':S.q='';$('#q').value='';render();return;
+    case 'edit':return caseForm(c);
+    case 'sess':return sessForm(c);
+    case 'add':{const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.docx,.txt';i.onchange=()=>addToCase(c,[...i.files]);i.click();return}
+    case 'delcase':if(!ds.ok){t.dataset.ok=1;t.textContent='اضغط للتأكيد: ستُحذف القضية وكل ملفاتها';return}
+      docsOf(c.id).forEach(d=>del('docs',d.id,true));del('cases',c.id,true);S.sel=null;render();toast('تم حذف القضية');return;
+  }
+});
+$('#bImport').onclick=importDlg;$('#bBk').onclick=backupDlg;$('#bNew').onclick=()=>caseForm();$('#bHist').onclick=histDlg;
+
+/* ---------- lock: PIN + biometrics (WebAuthn) ---------- */
+const LK=(()=>{try{return JSON.parse(localStorage.getItem('diwan_lock')||'null')}catch(e){return null}})()||{};
+const saveLK=()=>{try{localStorage.setItem('diwan_lock',JSON.stringify(LK))}catch(e){}};
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('diwan:'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let pin='',mode=LK.pin?'unlock':'set',first='';
+const dots=()=>{$('#dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<pin.length?'on':''}"></i>`).join('')};
+$('#pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'مسح':k}">${k}</button>`:'<span></span>').join('');
+function showLock(){
+  $('#lock').hidden=false;pin='';dots();$('#lkErr').textContent='';
+  $('#lkMsg').textContent=mode==='set'?'أنشئ رمز دخول من 4 أرقام لتأمين ملفاتك':mode==='confirm'?'أعد إدخال الرمز للتأكيد':'أدخل رمز الدخول';
+  $('#fpBtn').hidden=!(mode==='unlock'&&LK.cred);$('#skipLock').hidden=mode==='unlock';
+  if(mode==='unlock'&&LK.cred)bio();
+}
+const unlock=()=>{$('#lock').hidden=true};
+$('#pad').addEventListener('click',async e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;e.stopPropagation();
+  if(k==='⌫')pin=pin.slice(0,-1);else if(pin.length<4)pin+=k;dots();if(pin.length<4)return;
+  if(mode==='unlock'){if(await sha(pin)===LK.pin)unlock();else{$('#lkErr').textContent='رمز غير صحيح';pin='';setTimeout(dots,250)}}
+  else if(mode==='set'){first=pin;mode='confirm';showLock()}
+  else if(mode==='confirm'){if(pin===first){LK.pin=await sha(pin);saveLK();mode='unlock';unlock();toast('تم تفعيل رمز الدخول');offerBio()}else{mode='set';showLock();$('#lkErr').textContent='الرمزان غير متطابقين'}}
+});
+document.addEventListener('keydown',e=>{if($('#lock').hidden)return;if(/^[0-9]$/.test(dig(e.key)))$(`#pad [data-k="${dig(e.key)}"]`)?.click();if(e.key==='Backspace')$('#pad [data-k="⌫"]').click()});
+async function bio(){
+  try{const r=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub64(LK.cred)}],userVerification:'required',timeout:60000}});if(r)unlock()}
+  catch(e){$('#lkErr').textContent='البصمة غير متاحة هنا، استخدم الرمز'}
+}
+async function enrollBio(){
+  try{
+    if(!window.PublicKeyCredential||!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))throw 0;
+    const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'ديوان القضايا'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'diwan',displayName:'ديوان القضايا'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
+    LK.cred=b64(c.rawId);saveLK();toast('تم تفعيل الدخول بالبصمة');return true;
+  }catch(e){toast('البصمة غير مدعومة على هذا الجهاز أو المتصفح');return false}
+}
+function offerBio(){open(`<h2>الدخول بالبصمة</h2><p class="mu" style="margin:0">فعّل Touch ID أو Face ID أو Windows Hello لفتح الديوان بلمسة. يبقى الرمز بديلاً دائماً.</p><div class="bar"><button class="pri" id="eb">تفعيل البصمة</button><button data-x>لاحقاً</button></div>`);$('#eb').onclick=async()=>{if(await enrollBio())close()}}
+$('#fpBtn').onclick=bio;$('#skipLock').onclick=unlock;
+$('#bSet').onclick=()=>open(`<h2>الأمان</h2><div class="mu">رمز الدخول: ${LK.pin?'مفعّل':'غير مفعّل'} · البصمة: ${LK.cred?'مفعّلة':'غير مفعّلة'}</div><div class="mu" style="font-size:14px">القفل خاص بهذا الجهاز. بياناتك محفوظة داخل هذا الجهاز فقط ولا تُرفع لأي خادم، حتى لو فتح غيرك نفس الرابط.</div>
+  <div class="bar">${LK.pin?'<button class="wine" id="lkNow">قفل الآن</button>':''}<button id="lkPin">${LK.pin?'تغيير الرمز':'إنشاء رمز'}</button><button id="lkBio">${LK.cred?'إعادة تسجيل البصمة':'تفعيل البصمة'}</button>${LK.cred?'<button id="lkOff">إيقاف البصمة</button>':''}<button data-x>إغلاق</button></div>`);
+document.addEventListener('click',async e=>{const id=e.target.id;
+  if(id==='lkNow'){close();mode='unlock';showLock()}
+  if(id==='lkPin'){close();mode='set';showLock()}
+  if(id==='lkBio'){if(!LK.pin){close();mode='set';showLock();return}if(await enrollBio())close()}
+  if(id==='lkOff'){delete LK.cred;saveLK();close();toast('تم إيقاف البصمة')}
+});
+showLock();render();
+}
+</script>
+</body>
+</html>
