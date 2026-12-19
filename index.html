@@ -29,7 +29,7 @@
   --brand:#8A1538;--brand-hover:#741030;--hero:#8A1538;--brand-ink:#FFFFFF;--brand-soft:#F7E8EC;--brand-text:#8A1538;
   --accent:#0B7468;--accent-soft:#E1F3F0;
   --brass:#83570B;--brass-soft:#F8EEDB;
-  --success:#1E8A57;--success-soft:#E2F3EA;--warning:#B26B00;--warning-soft:#FCEFD9;--danger:#C2302F;--danger-soft:#FBE6E5;
+  --info:#2B5DB0;--info-soft:#E6EDF9;--plum:#6A3C9E;--plum-soft:#F0E9F8;--success:#1E8A57;--success-soft:#E2F3EA;--warning:#B26B00;--warning-soft:#FCEFD9;--danger:#C2302F;--danger-soft:#FBE6E5;
   --mark-bg:#FFE7A3;--mark-ink:#3B2A00;
   --overlay:rgba(24,14,18,.42);
   --sh-1:0 1px 2px rgba(40,20,28,.06),0 1px 1px rgba(40,20,28,.04);
@@ -48,7 +48,7 @@
   --brand:#C42F57;--brand-hover:#D53D66;--hero:#5E1229;--brand-ink:#FFFFFF;--brand-soft:#341420;--brand-text:#F28DA8;
   --accent:#35CDB8;--accent-soft:#0E2C28;
   --brass:#E0AE55;--brass-soft:#33270F;
-  --success:#40C285;--success-soft:#11291D;--warning:#E6A545;--warning-soft:#33240C;--danger:#F06A68;--danger-soft:#361516;
+  --info:#86AEF5;--info-soft:#16223A;--plum:#BDA0EB;--plum-soft:#251B35;--success:#40C285;--success-soft:#11291D;--warning:#E6A545;--warning-soft:#33240C;--danger:#F06A68;--danger-soft:#361516;
   --mark-bg:#6A520F;--mark-ink:#FFF4CC;
   --overlay:rgba(0,0,0,.6);
   --sh-1:0 1px 2px rgba(0,0,0,.4);--sh-2:0 6px 18px rgba(0,0,0,.35);--sh-3:0 22px 60px rgba(0,0,0,.55);
@@ -61,7 +61,7 @@
   --brand:#C42F57;--brand-hover:#D53D66;--hero:#5E1229;--brand-ink:#FFFFFF;--brand-soft:#341420;--brand-text:#F28DA8;
   --accent:#35CDB8;--accent-soft:#0E2C28;
   --brass:#E0AE55;--brass-soft:#33270F;
-  --success:#40C285;--success-soft:#11291D;--warning:#E6A545;--warning-soft:#33240C;--danger:#F06A68;--danger-soft:#361516;
+  --info:#86AEF5;--info-soft:#16223A;--plum:#BDA0EB;--plum-soft:#251B35;--success:#40C285;--success-soft:#11291D;--warning:#E6A545;--warning-soft:#33240C;--danger:#F06A68;--danger-soft:#361516;
   --mark-bg:#6A520F;--mark-ink:#FFF4CC;
   --overlay:rgba(0,0,0,.6);
   --sh-1:0 1px 2px rgba(0,0,0,.4);--sh-2:0 6px 18px rgba(0,0,0,.35);--sh-3:0 22px 60px rgba(0,0,0,.55);
@@ -133,6 +133,7 @@ select.input{background-image:linear-gradient(45deg,transparent 50%,var(--text-3
 .link-btn{border:0;background:none;color:var(--brand-text);font-weight:500;font-size:14px;cursor:pointer;padding:6px 4px;min-height:36px}
 .link-btn:hover{text-decoration:underline}
 
+body.dragging::after{content:'أفلت الملفات هنا للاستيراد';position:fixed;inset:12px;z-index:95;border:2px dashed var(--accent);border-radius:24px;background:color-mix(in srgb,var(--accent-soft) 85%,transparent);display:grid;place-items:center;font-size:22px;font-weight:600;color:var(--accent);pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -153,6 +154,10 @@ select.input{background-image:linear-gradient(45deg,transparent 50%,var(--text-3
     <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
     <symbol id="i-folder-up" viewBox="0 0 24 24"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM12 16.5v-5M9.8 13.5 12 11.3l2.2 2.2"/></symbol>
     <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 3.5h6v3H9zM9 5H6.5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H15M9 13l2 2 4-4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-contract" viewBox="0 0 24 24"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7zM14 3v4h4M9 9h4M9 12.5h6M8.5 17.5c1-1.4 1.8-1.4 2.4 0s1.5 1.4 2.3 0 1.4-1 2.3 0"/></symbol>
+    <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M9.5 3.5h5l-1 7h-3zM5 14h14v3.5H5zM7 21h10"/></symbol>
+    <symbol id="i-gavel" viewBox="0 0 24 24"><path d="m13.5 3.5 7 7M11 6l7 7M12.3 4.8l-5 5M16.8 9.3l-5 5M9.7 12.3 3.6 18.4a1.5 1.5 0 0 0 2 2l6.1-6.1M13 21h8"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7zM14 3v4h4"/></symbol>
     <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5M3.5 3.5v5h5M12 7.5V12l3 2"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.6 3.2 7.8 7.5 9 4.3-1.2 7.5-4.4 7.5-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
@@ -314,7 +319,7 @@ footer.ver{text-align:center;color:var(--text-3);font-size:12.5px;padding:8px 0 
       </div>
     </header>
     <main id="main" aria-live="polite"></main>
-    <footer class="ver" id="ver">ديوان القضايا · v1.2</footer>
+    <footer class="ver" id="ver">ديوان القضايا · v1.3</footer>
   </div>
 </div>
 <nav class="tabbar" aria-label="التنقل">
@@ -405,7 +410,7 @@ footer.ver{text-align:center;color:var(--text-3);font-size:12.5px;padding:8px 0 
 /* segmented */
 .seg{display:flex;gap:4px;padding:4px;background:var(--surface-3);border-radius:var(--r-md);overflow-x:auto;scrollbar-width:none;margin:18px 0 12px}
 .seg::-webkit-scrollbar{display:none}
-.seg button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;border:0;border-radius:11px;background:none;color:var(--text-2);font-weight:500;font-size:14.5px;cursor:pointer;transition:background .18s var(--ease),color .18s,box-shadow .18s}
+.seg{scroll-snap-type:x proximity}.seg button{scroll-snap-align:start;flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 14px;border:0;border-radius:11px;background:none;color:var(--text-2);font-weight:500;font-size:14.5px;cursor:pointer;transition:background .18s var(--ease),color .18s,box-shadow .18s}
 .seg button svg{width:18px;height:18px}
 .seg button.on{background:var(--surface);color:var(--text);box-shadow:var(--sh-1);font-weight:600}
 .seg em{font-style:normal;font-size:12px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--surface-3);display:inline-grid;place-items:center;color:var(--text-2)}
@@ -420,6 +425,10 @@ footer.ver{text-align:center;color:var(--text-3);font-size:12.5px;padding:8px 0 
 .f-portfolios{background:var(--brass-soft);color:var(--brass)}
 .f-attendance{background:var(--accent-soft);color:var(--accent)}
 .f-other{background:var(--surface-3);color:var(--text-2)}
+.f-notices{background:var(--warning-soft);color:var(--warning)}
+.f-contracts{background:var(--success-soft);color:var(--success)}
+.f-declarations{background:var(--info-soft);color:var(--info)}
+.f-petitions{background:var(--plum-soft);color:var(--plum)}
 .doc-b{flex:1;min-width:0;display:grid;gap:2px}
 .doc-t{font-weight:600;overflow-wrap:anywhere}
 .doc-m{font-size:13px;color:var(--text-2)}
@@ -507,7 +516,7 @@ details summary{cursor:pointer;color:var(--text-2);font-size:14px;padding:4px 0}
 <script src="lib/supabase.js"></script>
 <script>
 {
-const VERSION='1.2';
+const VERSION='1.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dig=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
@@ -515,8 +524,8 @@ const strip=s=>dig(s).replace(/[\u064B-\u0652\u0640]/g,'');
 const nc=c=>({'أ':'ا','إ':'ا','آ':'ا','ة':'ه','ى':'ي'}[c]||c).toLowerCase();
 const norm=s=>[...strip(s)].map(nc).join('');
 const I=(n,c='')=>`<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const FOLD={memos:'المذكرات',portfolios:'الحوافظ',attendance:'نوتة الحضور',other:'أخرى'};
-const FICON={memos:'memo',portfolios:'folder',attendance:'clipboard',other:'file'};
+const FOLD={memos:'المذكرات',portfolios:'الحوافظ',attendance:'نوتة الحضور',notices:'الإنذارات',contracts:'العقود',declarations:'الإقرارات',petitions:'أوامر الأداء والعرائض',other:'أخرى'};
+const FICON={memos:'memo',portfolios:'folder',attendance:'clipboard',notices:'bell',contracts:'contract',declarations:'stamp',petitions:'gavel',other:'file'};
 const TYPES=['مدني','جنح','جنايات','أسرة','عمال','إداري','اقتصادي/تجاري','إيجارات','أخرى'];
 const FILT=[['all','الكل'],['client','الموكل'],['opp','الخصم'],['no','رقم القضية'],['date','تاريخ الجلسة'],['type','النوع'],['text','داخل الملفات']];
 const S={cases:{},docs:{},imports:{},sel:null,tab:'memos',q:'',f:'all',ready:false,view:'home'};
@@ -542,7 +551,7 @@ function setTheme(t){try{localStorage.setItem('diwan_theme',t)}catch(e){}const r
 
 const SB_URL='https://dovnxaampgggeshxpfco.supabase.co',SB_KEY='sb_publishable_8LbwDMTxbMENcQsddC0Psg_5yXXA4Xs';
 const KINDS=['cases','docs','imports'];
-let idb=null,sb=null,session=null,syncing=false,lastSyncAt=0,syncErr='';
+let idb=null,sb=null,session=null,syncing=false,lastSyncAt=0,syncErr='';try{lastSyncAt=+localStorage.getItem('diwan_lastsync')||0}catch(e){}
 const idbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open('diwan',2);r.onupgradeneeded=()=>{const d=r.result;for(const k of KINDS)if(!d.objectStoreNames.contains(k))d.createObjectStore(k,{keyPath:'id'});if(!d.objectStoreNames.contains('outbox'))d.createObjectStore('outbox',{keyPath:'key'});if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'k'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const tx=(k,m,f)=>new Promise((ok,no)=>{const t=idb.transaction(k,m);const r=f(t.objectStore(k));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)});
 const metaGet=async k=>(await tx('meta','readonly',s=>s.get(k)))?.v;
@@ -551,45 +560,65 @@ const queue=(kind,id,data,deleted)=>tx('outbox','readwrite',s=>s.put({key:kind+'
 async function put(k,o,quiet){S[k][o.id]=o;if(!quiet)render();try{await tx(k,'readwrite',s=>s.put(o));await queue(k,o.id,o,false);soon()}catch(e){toast('تعذّر الحفظ: '+(e?.name==='QuotaExceededError'?'المساحة ممتلئة':'خطأ في التخزين'))}}
 async function del(k,id,quiet){delete S[k][id];if(!quiet)render();try{await tx(k,'readwrite',s=>s.delete(id));await queue(k,id,null,true);soon()}catch(e){}}
 let soonT;const soon=()=>{clearTimeout(soonT);soonT=setTimeout(sync,1200)};
-function syncLabel(){
+function syncLabel(prog){
   const el=$('#sync');if(!el)return;let ic='device',t='على هذا الجهاز',c='';
   if(!idb){ic='alert';t='التخزين غير متاح';c='warn'}
   else if(!sb){}
   else if(!session){ic='cloud';t='تفعيل المزامنة'}
   else if(!navigator.onLine){ic='cloud-off';t='بدون إنترنت';c='warn'}
-  else if(syncing){ic='refresh';t='جاري المزامنة';c='busy'}
+  else if(syncing){ic='refresh';t=prog||'جاري المزامنة';c='busy'}
   else if(syncErr){ic='cloud-off';t='تعذّرت المزامنة';c='warn'}
   else{ic='cloud-check';t=lastSyncAt?'متزامن':'متصل';c='ok'}
-  el.className='pill '+c;el.innerHTML=I(ic)+'<span>'+t+'</span>';el.title=t;
+  el.className='pill '+c;el.innerHTML=I(ic)+'<span>'+t+'</span>';el.title=syncErr||t;
 }
-async function sync(){
-  if(!sb||!session||syncing||!navigator.onLine||!idb){syncLabel();return}
-  syncing=true;syncErr='';syncLabel();
+const withTimeout=(p,ms,msg)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(msg||'انتهت مهلة الاتصال')),ms))]);
+async function freshToken(){
+  if(!session)throw new Error('غير مسجّل');
+  if((session.expires_at||0)*1000-Date.now()<90000){
+    const{data,error}=await withTimeout(sb.auth.refreshSession(),20000,'تعذّر تجديد الجلسة');
+    if(error||!data?.session)throw new Error('انتهت الجلسة، سجّل الدخول مرة أخرى');session=data.session;
+  }
+  return session.access_token;
+}
+async function api(path,opt={}){
+  const tok=await freshToken(),ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);
   try{
-    // push local changes
-    let out=await tx('outbox','readonly',s=>s.getAll());
+    const r=await fetch(SB_URL+'/rest/v1/'+path,{...opt,signal:ctl.signal,cache:'no-store',headers:{apikey:SB_KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json',...(opt.headers||{})}});
+    if(r.status===401){session.expires_at=0;throw new Error('انتهت الجلسة، جاري التجديد')}
+    if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(m||('خطأ من الخادم '+r.status))}
+    return r.status===200?await r.json():null;
+  }catch(e){throw e.name==='AbortError'?new Error('انتهت مهلة الاتصال بالخادم'):(e instanceof TypeError?new Error('لا يوجد اتصال بالخادم'):e)}
+  finally{clearTimeout(tm)}
+}
+let syncStart=0;
+async function sync(){
+  if(syncing&&Date.now()-syncStart>90000)syncing=false;
+  if(!sb||!session||syncing||!navigator.onLine||!idb){syncLabel();return}
+  syncing=true;syncStart=Date.now();syncErr='';syncLabel();
+  try{
+    const out=await tx('outbox','readonly',s=>s.getAll());
     for(let i=0;i<out.length;){
       const batch=[];let size=0;
-      while(i<out.length&&batch.length<25&&size<900000){const o=out[i++];const row={kind:o.kind,id:o.id,data:o.data,deleted:o.deleted};size+=JSON.stringify(row).length;batch.push(row)}
-      const{error}=await sb.from('records').upsert(batch,{onConflict:'user_id,kind,id'});if(error)throw error;
+      while(i<out.length&&batch.length<20){const o=out[i];const row={kind:o.kind,id:o.id,data:o.data,deleted:o.deleted};const sz=new Blob([JSON.stringify(row)]).size;if(batch.length&&size+sz>700000)break;size+=sz;batch.push(row);i++}
+      await api('records?on_conflict=user_id,kind,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(batch)});
       await tx('outbox','readwrite',s=>{for(const r of batch)s.delete(r.kind+'|'+r.id)});
+      syncLabel(`جاري الرفع ${Math.min(i,out.length)} من ${out.length}`);
     }
-    // pull remote changes
     const pend=new Set((await tx('outbox','readonly',s=>s.getAllKeys()))||[]);
     let since=(await metaGet('since'))||'1970-01-01T00:00:00Z',changed=false;
-    for(;;){
+    for(let guard=0;guard<500;guard++){
       const from=new Date(new Date(since).getTime()-5000).toISOString();
-      const{data,error}=await sb.from('records').select('kind,id,data,deleted,updated_at').gt('updated_at',from).order('updated_at',{ascending:true}).limit(200);
-      if(error)throw error;if(!data.length)break;
+      const data=await api('records?select=kind,id,data,deleted,updated_at&updated_at=gt.'+encodeURIComponent(from)+'&order=updated_at.asc&limit=200');
+      if(!data||!data.length)break;
       for(const r of data){
         if(!KINDS.includes(r.kind)||pend.has(r.kind+'|'+r.id))continue;
         if(r.deleted){if(S[r.kind][r.id]){delete S[r.kind][r.id];await tx(r.kind,'readwrite',s=>s.delete(r.id));changed=true}}
         else if(r.data&&JSON.stringify(S[r.kind][r.id])!==JSON.stringify(r.data)){const o={...r.data,id:r.id};S[r.kind][r.id]=o;await tx(r.kind,'readwrite',s=>s.put(o));changed=true}
       }
-      const last=data[data.length-1].updated_at;if(last===since&&data.length<200)break;since=last;await metaSet('since',since);if(data.length<200)break;
+      const last=data[data.length-1].updated_at;if(last===since)break;since=last;await metaSet('since',since);if(data.length<200)break;
     }
     if(changed){if(S.sel&&!S.cases[S.sel])S.sel=null;render()}
-    lastSyncAt=Date.now();
+    lastSyncAt=Date.now();try{localStorage.setItem('diwan_lastsync',String(lastSyncAt))}catch(e){}
   }catch(e){syncErr=String(e?.message||e)}
   syncing=false;syncLabel();
 }
@@ -597,9 +626,13 @@ async function onSession(s){
   const prev=session?.user?.id;session=s;
   if(s&&idb){
     const owner=await metaGet('owner');
-    if(owner&&owner!==s.user.id){for(const k of[...KINDS,'outbox','meta'])await tx(k,'readwrite',st=>st.clear());for(const k of KINDS)S[k]={};render()}
-    if(owner!==s.user.id){await metaSet('owner',s.user.id);for(const k of KINDS)for(const o of Object.values(S[k]))await queue(k,o.id,o,false)}
-    if(prev!==s.user.id)sync();
+    if(owner!==s.user.id){
+      const pending=((await tx('outbox','readonly',st=>st.getAllKeys()))||[]).length;
+      if(owner&&!pending){for(const k of[...KINDS,'outbox','meta'])await tx(k,'readwrite',st=>st.clear());for(const k of KINDS)S[k]={};render()}
+      await metaSet('owner',s.user.id);await metaSet('since','1970-01-01T00:00:00Z');
+      for(const k of KINDS)for(const o of Object.values(S[k]))await queue(k,o.id,o,false);
+    }
+    if(prev!==s.user.id)setTimeout(sync,50);
   }
   syncLabel();
 }
@@ -610,9 +643,9 @@ async function onSession(s){
   S.ready=true;render();syncLabel();
   try{
     if(!window.supabase)throw 0;
-    sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-    const{data}=await sb.auth.getSession();await onSession(data.session);
-    sb.auth.onAuthStateChange((_e,s)=>{onSession(s)});
+    sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'diwan-auth',lock:async(_n,_t,fn)=>await fn()}});
+    sb.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>onSession(s),0)});
+    const{data}=await withTimeout(sb.auth.getSession(),15000);await onSession(data.session);
   }catch(e){syncLabel()}
   setInterval(()=>{if(document.visibilityState==='visible')sync()},20000);
   addEventListener('online',()=>{syncLabel();sync()});addEventListener('offline',syncLabel);
@@ -624,11 +657,12 @@ function accountDlg(){
   if(session){
     open(`${dlgHead('الحساب والمزامنة','cloud-check')}
     <div class="kv"><div><span>مسجّل باسم</span><b dir="ltr" style="text-align:right">${esc(session.user.email)}</b></div><div><span>آخر مزامنة</span><b>${lastSyncAt?esc(new Date(lastSyncAt).toLocaleTimeString(LOC,{hour:'numeric',minute:'2-digit'})):'—'}</b></div></div>
-    <p class="lead">قضاياك وملفاتك تتزامن تلقائياً بين كل الأجهزة المسجّلة بهذا الحساب، ولا يراها أحد غيرك.</p><div class="msg" id="acMsg"></div>
+    <p class="lead">قضاياك وملفاتك تتزامن تلقائياً بين كل الأجهزة المسجّلة بهذا الحساب، ولا يراها أحد غيرك.</p><div class="msg ${syncErr?'err':''}" id="acMsg">${syncErr?'آخر محاولة: '+esc(syncErr):''}</div>
     <div class="actions"><button class="btn primary" id="acSync">${I('refresh')}زامن الآن</button><button class="btn danger" id="acOut">${I('logout')}تسجيل الخروج من هذا الجهاز</button></div>`);
     $('#acSync').onclick=async()=>{$('#acSync').disabled=true;await sync();$('#acSync').disabled=false;const m=$('#acMsg');if(!m)return;m.className='msg '+(syncErr?'err':'ok');m.textContent=syncErr?'تعذّرت المزامنة: '+syncErr:'تمت المزامنة بنجاح'};
     $('#acOut').onclick=async()=>{const b=$('#acOut');if(!b.classList.contains('armed')){b.classList.add('armed');b.innerHTML=I('logout')+'اضغط للتأكيد: يُمسح من هذا الجهاز فقط';return}
-      await sync();await sb.auth.signOut();for(const k of[...KINDS,'outbox','meta'])await tx(k,'readwrite',s=>s.clear());for(const k of KINDS)S[k]={};S.sel=null;closeQuiet();render();toast('تم تسجيل الخروج')};
+      await sync();const left=((await tx('outbox','readonly',s=>s.getAllKeys()))||[]).length;if(left){const m=$('#acMsg');m.className='msg err';m.textContent=`لم يُرفع ${left} عنصر بعد، لذلك لم يتم تسجيل الخروج حتى لا تضيع بياناتك. تأكد من الإنترنت وحاول مرة أخرى.`;b.classList.remove('armed');b.innerHTML=I('logout')+'تسجيل الخروج من هذا الجهاز';return}
+      await withTimeout(sb.auth.signOut(),10000).catch(()=>{});for(const k of[...KINDS,'outbox','meta'])await tx(k,'readwrite',s=>s.clear());for(const k of KINDS)S[k]={};S.sel=null;closeQuiet();render();toast('تم تسجيل الخروج')};
     return;
   }
   open(`${dlgHead('المزامنة بين أجهزتك','cloud')}<p class="lead">سجّل الدخول بنفس الإيميل على الآيفون والماك والويندوز والأندرويد، وستظهر نفس القضايا على كل الأجهزة.</p>
@@ -637,7 +671,7 @@ function accountDlg(){
   <div class="actions full"><button class="btn primary lg" name="in">دخول</button><button type="button" class="btn lg" id="acUp">إنشاء حساب جديد</button></div></form>`);
   const go=async up=>{const f=Object.fromEntries(new FormData($('#acF')));const m=$('#acMsg');if(!f.email||(f.pw||'').length<6){m.textContent='اكتب الإيميل وكلمة سر من 6 أحرف على الأقل';return}
     m.className='msg';m.textContent='جاري الاتصال…';
-    const r=up?await sb.auth.signUp({email:f.email.trim(),password:f.pw}):await sb.auth.signInWithPassword({email:f.email.trim(),password:f.pw});
+    const r=await withTimeout(up?sb.auth.signUp({email:f.email.trim(),password:f.pw}):sb.auth.signInWithPassword({email:f.email.trim(),password:f.pw}),25000,'لا يوجد اتصال بالخادم').catch(e=>({error:e}));
     m.className='msg err';
     if(r.error){const e=r.error.message||'';m.textContent=/invalid login/i.test(e)?'الإيميل أو كلمة السر غير صحيحة':/already registered/i.test(e)?'الإيميل مسجّل بالفعل، استخدم «دخول»':/fetch|network/i.test(e)?'لا يوجد اتصال بالخادم':e;return}
     if(!r.data.session){m.textContent='تم إنشاء الحساب، سجّل الدخول الآن';return}
@@ -826,10 +860,68 @@ function docView(d){
 
 let mamP=null;
 const mammothLoad=()=>mamP||(mamP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/mammoth.browser.min.js';s.onload=ok;s.onerror=()=>{mamP=null;no()};document.head.appendChild(s)}));
+const ACCEPT='.docx,.doc,.docm,.dotx,.rtf,.txt,.pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/rtf,text/rtf,text/plain,application/pdf';
+const SUPPORTED=['docx','docm','dotx','doc','rtf','txt','pdf'];
+let pdfP=null;
+const pdfLoad=()=>pdfP||(pdfP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/pdf.min.js';s.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js'}catch(e){}ok()};s.onerror=()=>{pdfP=null;no(new Error('تعذّر تحميل قارئ PDF'))};document.head.appendChild(s)}));
+const cleanText=s=>String(s||'').normalize('NFKC').replace(/\r\n?/g,'\n').replace(/[ \t\u00a0]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+function docBinaryText(buf){
+  // Word 97-2003 (.doc): recover readable UTF-16 runs (Arabic & Latin)
+  const u=new Uint8Array(buf);let best='',bestAr=-1;
+  for(const off of[0,1]){
+    let out=[],run='',ar=0;
+    for(let i=off;i+1<u.length;i+=2){const c=u[i]|(u[i+1]<<8);
+      const ok=(c>=0x20&&c<0x7f)||(c>=0x600&&c<=0x6ff)||(c>=0xfb50&&c<=0xfdff)||(c>=0xfe70&&c<=0xfeff)||c===0x0d||c===0x0b||c===0x09||c===0xa0||c===0x2013||c===0x2014||c===0x201c||c===0x201d||c===0x200f||c===0x200e;
+      if(ok){run+=c===0x0d||c===0x0b?'\n':String.fromCharCode(c);if(c>=0x600&&c<=0x6ff)ar++}
+      else{if(run.replace(/\s/g,'').length>=6&&/[\u0600-\u06ffA-Za-z]{2}/.test(run))out.push(run);run=''}}
+    if(run.replace(/\s/g,'').length>=6)out.push(run);
+    const txt=out.join('\n');const score=ar*3+txt.length/50;if(score>bestAr){bestAr=score;best=txt}
+  }
+  return best;
+}
+function rtfText(s){
+  const SKIP=/^(fonttbl|colortbl|stylesheet|info|pict|header|footer|headerl|headerr|footerl|footerr|listtable|listoverridetable|latentstyles|themedata|datastore|xmlnstbl|rsidtbl|generator|mmathPr|filetbl|revtbl|object|fldinst|shppict|nonshppict|pgdsctbl)$/;
+  let cp=(s.match(/\\ansicpg(\d+)/)||[])[1]||'1256',dec;try{dec=new TextDecoder('windows-'+cp)}catch(e){dec=new TextDecoder('windows-1256')}
+  const st=[{skip:false,uc:1}];let out='',bytes=[],i=0,pendSkip=0;
+  const flush=()=>{if(bytes.length){if(!st[st.length-1].skip)out+=dec.decode(new Uint8Array(bytes));bytes=[]}};
+  while(i<s.length){const c=s[i];
+    if(c==='{'){flush();st.push({...st[st.length-1]});i++;continue}
+    if(c==='}'){flush();if(st.length>1)st.pop();i++;continue}
+    const top=st[st.length-1];
+    if(c==='\\'){const n=s[i+1];
+      if(n==="'"){const hx=s.substr(i+2,2);if(pendSkip>0)pendSkip--;else bytes.push(parseInt(hx,16));i+=4;continue}
+      flush();
+      if(n==='*'){top.skip=true;i+=2;continue}
+      if(n==='\\'||n==='{'||n==='}'){if(!top.skip)out+=n;i+=2;continue}
+      if(n==='~'){if(!top.skip)out+=' ';i+=2;continue}
+      const m=/^\\([a-zA-Z]+)(-?\d+)? ?/.exec(s.slice(i,i+40));
+      if(!m){i+=2;continue}
+      const w=m[1],p=m[2];i+=m[0].length;
+      if(SKIP.test(w)){top.skip=true;continue}
+      if(w==='uc'){top.uc=+p;continue}
+      if(w==='u'){if(!top.skip)out+=String.fromCharCode((+p+65536)%65536);pendSkip=top.uc;continue}
+      if(!top.skip&&(w==='par'||w==='line'||w==='sect'||w==='row'))out+='\n';
+      if(!top.skip&&(w==='tab'||w==='cell'))out+=' ';
+      continue}
+    if(c==='\r'||c==='\n'){i++;continue}
+    if(pendSkip>0){pendSkip--;i++;continue}
+    flush();if(!top.skip)out+=c;i++}
+  flush();return out;
+}
+async function pdfText(buf){
+  await pdfLoad();const doc=await pdfjsLib.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise;const pages=[];
+  for(let p=1;p<=Math.min(doc.numPages,200);p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();let line=[],lines=[],y=null;
+    for(const it of tc.items){const yy=Math.round(it.transform?.[5]||0);if(y!==null&&Math.abs(yy-y)>3){lines.push(line.join(' '));line=[]}y=yy;if(it.str)line.push(it.str)}
+    lines.push(line.join(' '));pages.push(lines.join('\n'))}
+  return pages.join('\n\n');
+}
 async function readFile(f){
   const ext=(f.name.split('.').pop()||'').toLowerCase();
-  if(ext==='docx'){await mammothLoad();const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});return r.value.replace(/\n{3,}/g,'\n\n').trim()}
-  if(ext==='txt')return (await f.text()).trim();
+  if(['docx','docm','dotx'].includes(ext)){await mammothLoad();const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});return cleanText(r.value)}
+  if(ext==='txt')return cleanText(await f.text());
+  if(ext==='doc'){const b=await f.arrayBuffer();const u=new Uint8Array(b.slice(0,4));if(u[0]===0x50&&u[1]===0x4b){await mammothLoad();return cleanText((await mammoth.extractRawText({arrayBuffer:b})).value)}if(u[0]===0x7b&&u[1]===0x5c)return cleanText(rtfText(new TextDecoder('latin1').decode(b)));return cleanText(docBinaryText(b))}
+  if(ext==='rtf')return cleanText(rtfText(new TextDecoder('latin1').decode(await f.arrayBuffer())));
+  if(ext==='pdf'){const t=cleanText(await pdfText(await f.arrayBuffer()));return t||'(ملف PDF ممسوح ضوئياً — لا يحتوي على نص قابل للبحث)'}
   return null;
 }
 const yr=y=>{y=+y;return y<100?(y<50?2000+y:1900+y):y};
@@ -838,9 +930,17 @@ const cleanName=s=>{if(!s)return '';s=s.replace(STOPW,'').replace(/^[\s\/:.]+|[\
 function classify(name,path,text){
   const t=strip(text).slice(0,6000),nn=norm(name),nh=norm(t.slice(0,3000)),pn=norm(path||'');
   const has=(re,s)=>re.test(s);
-  let folder=has(/حافظ/,nn)?'portfolios':has(/مذكر/,nn)?'memos':has(/(نوت|حضور|رول|اجند|محضر)/,nn)?'attendance':
-    has(/حافظ/,pn)?'portfolios':has(/مذكر/,pn)?'memos':has(/(نوت|حضور|رول)/,pn)?'attendance':
-    has(/حافظه\s*(ب|ال)?مستندات/,nh)?'portfolios':has(/مذكره/,nh)?'memos':has(/(نوته|محضر جلسه|حضور)/,nh)?'attendance':'other';
+  const h3=norm(t.slice(0,350));
+  const byName=s=>has(/حافظ/,s)?'portfolios':has(/مذكر/,s)?'memos':has(/(نوت|حضور|رول|اجند)/,s)?'attendance':has(/انذار|اعلان|اخطار/,s)?'notices':has(/(امر|اوامر)\s*(ال)?اداء|عريض|عرائض/,s)?'petitions':has(/اقرار/,s)?'declarations':has(/عقد|عقود/,s)?'contracts':has(/محضر/,s)?'attendance':'';
+  let folder=byName(nn)||byName(pn)||(
+    has(/حافظه\s*(ب|ال)?مستندات/,nh)?'portfolios':
+    has(/مذكره/,h3)?'memos':
+    has(/(نوته|محضر جلسه|رول الجلسه)/,h3)?'attendance':
+    has(/انذار|على يد محضر|اعلان رسمي/,h3)?'notices':
+    has(/(امر|اوامر)\s*(ال)?اداء|عريضه|امر على عريضه/,h3)?'petitions':
+    has(/(^|\s)(اقرار|اقر انا|اقر بان|نقر نحن)/,h3)?'declarations':
+    has(/(^|\s)عقد\s|تحرر هذا العقد|الطرف الاول|الطرف الثاني/,h3)?'contracts':
+    has(/مذكره/,nh)?'memos':'other');
   const src=dig(name)+' \n'+t;
   let number='';let m=src.match(/(\d{1,7})\s*لسن[ةه]\s*(\d{2,4})/);if(m)number=`${m[1]} لسنة ${yr(m[2])}`;
   else{m=dig(name).match(/(\d{1,7})\s*[\/\-_]\s*((?:19|20)\d{2})/);if(m)number=`${m[1]} لسنة ${m[2]}`}
@@ -852,7 +952,7 @@ function classify(name,path,text){
   const sd=src.match(/جلس[ةه][^0-9\n]{0,30}(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/);
   const parts=(path||'').split('/').filter(Boolean);parts.pop();
   let dir=parts.length>1?parts[parts.length-1]:'';
-  if(dir&&/(مذكر|حافظ|نوت|حضور)/.test(norm(dir)))dir=parts.length>2?parts[parts.length-2]:'';
+  if(dir&&/(مذكر|حافظ|نوت|حضور|انذار|عقود|عقد|اقرار|عرائض|عريض|اداء)/.test(norm(dir)))dir=parts.length>2?parts[parts.length-2]:'';
   return{folder,number,client:cleanName(pc?.[1]),opponent:cleanName(po?.[1]),type,court:ct?ct[1].trim().split(/\s+/).slice(0,6).join(' '):'',session:sd?`${yr(sd[3])}-${sd[2].padStart(2,'0')}-${sd[1].padStart(2,'0')}`:'',dir};
 }
 
@@ -860,19 +960,18 @@ function classify(name,path,text){
 let PEND=null;
 function importDlg(){
   open(`${dlgHead('استيراد الملفات','upload')}<p class="lead">اختر ملفات الوورد أو مجلداً كاملاً. يستخرج الديوان رقم القضية والموكل والخصم والنوع وتاريخ الجلسة، ويوزّع كل ملف على المذكرات أو الحوافظ أو نوتة الحضور. تراجع النتيجة قبل الحفظ.</p>
-  <div class="drop" id="drop"><span class="em-ic">${I('folder-up')}</span><b>اسحب الملفات أو المجلد هنا</b><div class="row-actions" style="justify-content:center"><label class="btn primary file-btn">${I('file')}اختيار ملفات<input id="fi" type="file" multiple accept=".docx,.txt"></label><label class="btn file-btn">${I('folder')}اختيار مجلد<input id="fd" type="file" webkitdirectory multiple></label></div><span class="faint" style="font-size:13px">يدعم ‎.docx و ‎.txt — احفظ ملفات ‎.doc القديمة بصيغة ‎.docx أولاً</span></div>
+  <div class="drop" id="drop"><span class="em-ic">${I('folder-up')}</span><b>اسحب الملفات أو المجلد هنا</b><div class="row-actions" style="justify-content:center"><label class="btn primary file-btn">${I('file')}اختيار ملفات<input id="fi" type="file" multiple accept="${ACCEPT}"></label><label class="btn file-btn">${I('folder')}اختيار مجلد<input id="fd" type="file" webkitdirectory multiple></label></div><span class="faint" style="font-size:13px">يدعم وورد ‎(.docx و ‎.doc)‎ و ‎PDF و ‎RTF و ‎TXT — ويمكنك سحب الملفات إلى أي مكان في التطبيق</span></div>
   <div id="ip" style="display:grid;gap:12px"></div>`,true);
   $('#fi').onchange=e=>run([...e.target.files]);$('#fd').onchange=e=>run([...e.target.files]);
   const dp=$('#drop');dp.ondragover=e=>{e.preventDefault();dp.classList.add('ov')};dp.ondragleave=()=>dp.classList.remove('ov');
-  dp.ondrop=async e=>{e.preventDefault();dp.classList.remove('ov');const out=[];const walk=async(en,p)=>{if(en.isFile)await new Promise(r=>en.file(f=>{f._p=p+f.name;out.push(f);r()},r));else if(en.isDirectory){const rd=en.createReader();let b;do{b=await new Promise(r=>rd.readEntries(r,()=>r([])));for(const x of b)await walk(x,p+en.name+'/')}while(b.length)}};
-    const its=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry?.()).filter(Boolean);if(its.length){for(const x of its)await walk(x,'')}else out.push(...e.dataTransfer.files);run(out)};
+  dp.ondrop=async e=>{e.preventDefault();e.stopPropagation();dp.classList.remove('ov');dragN=0;document.body.classList.remove('dragging');run(await collectDrop(e.dataTransfer))};
 }
 async function run(files){
-  files=files.filter(f=>!f.name.startsWith('~$')&&!f.name.startsWith('.'));if(!files.length)return;
+  files=files.filter(f=>!f.name.startsWith('~$')&&!f.name.startsWith('.'));if(!files.length){toast('لم يتم العثور على ملفات','err');return}
   const ip=$('#ip');ip.innerHTML=`<div class="faint" id="pt" style="font-size:14px">جاري قراءة 0 من ${files.length}</div><div class="prog"><i id="pb"></i></div>`;
   const items=[],skipped=[];
   for(let i=0;i<files.length;i++){const f=files[i],path=f._p||f.webkitRelativePath||f.name;
-    try{const text=await readFile(f);if(text==null)skipped.push(f.name);else items.push({name:f.name,path,text:text.slice(0,180000),...classify(f.name,path,text)})}catch(e){skipped.push(f.name)}
+    try{const text=await readFile(f);if(text==null)skipped.push(f.name+' — صيغة غير مدعومة');else if(!text.trim())skipped.push(f.name+' — لا يحتوي على نص');else items.push({name:f.name,path,text:text.slice(0,180000),...classify(f.name,path,text)})}catch(e){skipped.push(f.name+' — تعذّرت القراءة')}
     $('#pt').textContent=`جاري قراءة ${i+1} من ${files.length}`;$('#pb').style.width=((i+1)/files.length*100)+'%';}
   // group
   const newC=new Map(),ex=Object.values(S.cases);
@@ -980,12 +1079,21 @@ document.addEventListener('click',e=>{
     case 'back':return history.state?.sel?history.back():go('cases',null,false);
     case 'edit':return caseForm(c);
     case 'sess':return c&&sessForm(c);
-    case 'add':{if(!c)return;const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.docx,.txt';i.onchange=()=>addToCase(c,[...i.files]);i.click();return}
+    case 'add':{if(!c)return;const i=document.createElement('input');i.type='file';i.multiple=true;i.accept=ACCEPT;i.onchange=()=>addToCase(c,[...i.files]);i.click();return}
     case 'delcase':if(!t.classList.contains('armed')){t.classList.add('armed');t.innerHTML=I('trash')+'اضغط للتأكيد: ستُحذف القضية وكل ملفاتها';return}
       docsOf(c.id).forEach(d=>del('docs',d.id,true));del('cases',c.id,true);go('cases',null,false);toast('تم حذف القضية');return;
   }
 });
 $('#sync').onclick=accountDlg;
+async function collectDrop(dt){const out=[];const walk=async(en,p)=>{if(en.isFile)await new Promise(r=>en.file(f=>{try{Object.defineProperty(f,'_p',{value:p+f.name})}catch(e){}out.push(f);r()},()=>r()));else if(en.isDirectory){const rd=en.createReader();let b;do{b=await new Promise(r=>rd.readEntries(r,()=>r([])));for(const x of b)await walk(x,p+en.name+'/')}while(b.length)}};
+  const ents=[...(dt.items||[])].filter(i=>i.kind==='file').map(i=>i.webkitGetAsEntry?.()).filter(Boolean);
+  if(ents.length){for(const x of ents)await walk(x,'')}if(!out.length)out.push(...(dt.files||[]));return out}
+let dragN=0;
+addEventListener('dragenter',e=>{if(![...(e.dataTransfer?.types||[])].includes('Files'))return;e.preventDefault();dragN++;document.body.classList.add('dragging')});
+addEventListener('dragleave',e=>{if(--dragN<=0){dragN=0;document.body.classList.remove('dragging')}});
+addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
+addEventListener('drop',async e=>{if(![...(e.dataTransfer?.types||[])].includes('Files'))return;e.preventDefault();dragN=0;document.body.classList.remove('dragging');if(!$('#lock').hidden)return;
+  const files=await collectDrop(e.dataTransfer);if(!$('#ip'))importDlg();if($('#drop'))$('#drop').hidden=true;run(files)});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(getTheme()==='system')setTheme('system')});
 
 const LK=(()=>{try{return JSON.parse(localStorage.getItem('diwan_lock')||'null')}catch(e){return null}})()||{};
