@@ -134,6 +134,7 @@ select.input{background-image:linear-gradient(45deg,transparent 50%,var(--text-3
 .link-btn:hover{text-decoration:underline}
 
 body.dragging::after{content:'أفلت الملفات هنا للاستيراد';position:fixed;inset:12px;z-index:95;border:2px dashed var(--accent);border-radius:24px;background:color-mix(in srgb,var(--accent-soft) 85%,transparent);display:grid;place-items:center;font-size:22px;font-weight:600;color:var(--accent);pointer-events:none}
+.only-touch{display:none}@media (pointer:coarse){.only-desk{display:none!important}.only-touch{display:inline}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -319,7 +320,7 @@ footer.ver{text-align:center;color:var(--text-3);font-size:12.5px;padding:8px 0 
       </div>
     </header>
     <main id="main" aria-live="polite"></main>
-    <footer class="ver" id="ver">ديوان القضايا · v1.3</footer>
+    <footer class="ver" id="ver">ديوان القضايا · v1.4</footer>
   </div>
 </div>
 <nav class="tabbar" aria-label="التنقل">
@@ -513,10 +514,9 @@ details summary{cursor:pointer;color:var(--text-2);font-size:14px;padding:4px 0}
 <div id="dlg" hidden role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
 <div id="toast" role="status"><svg class="i"><use href="#i-check"/></svg><span></span></div>
 
-<script src="lib/supabase.js"></script>
 <script>
 {
-const VERSION='1.3';
+const VERSION='1.4';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dig=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
@@ -549,135 +549,32 @@ function setTheme(t){try{localStorage.setItem('diwan_theme',t)}catch(e){}const r
   const dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
   document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.setAttribute('content',dark?'#0F0D0F':'#F5F3F1'));render()}
 
-const SB_URL='https://dovnxaampgggeshxpfco.supabase.co',SB_KEY='sb_publishable_8LbwDMTxbMENcQsddC0Psg_5yXXA4Xs';
 const KINDS=['cases','docs','imports'];
-let idb=null,sb=null,session=null,syncing=false,lastSyncAt=0,syncErr='';try{lastSyncAt=+localStorage.getItem('diwan_lastsync')||0}catch(e){}
+let idb=null;
 const idbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open('diwan',2);r.onupgradeneeded=()=>{const d=r.result;for(const k of KINDS)if(!d.objectStoreNames.contains(k))d.createObjectStore(k,{keyPath:'id'});if(!d.objectStoreNames.contains('outbox'))d.createObjectStore('outbox',{keyPath:'key'});if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta',{keyPath:'k'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const tx=(k,m,f)=>new Promise((ok,no)=>{const t=idb.transaction(k,m);const r=f(t.objectStore(k));t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)});
-const metaGet=async k=>(await tx('meta','readonly',s=>s.get(k)))?.v;
-const metaSet=(k,v)=>tx('meta','readwrite',s=>s.put({k,v}));
-const queue=(kind,id,data,deleted)=>tx('outbox','readwrite',s=>s.put({key:kind+'|'+id,kind,id,data:data||null,deleted:!!deleted}));
-async function put(k,o,quiet){S[k][o.id]=o;if(!quiet)render();try{await tx(k,'readwrite',s=>s.put(o));await queue(k,o.id,o,false);soon()}catch(e){toast('تعذّر الحفظ: '+(e?.name==='QuotaExceededError'?'المساحة ممتلئة':'خطأ في التخزين'))}}
-async function del(k,id,quiet){delete S[k][id];if(!quiet)render();try{await tx(k,'readwrite',s=>s.delete(id));await queue(k,id,null,true);soon()}catch(e){}}
-let soonT;const soon=()=>{clearTimeout(soonT);soonT=setTimeout(sync,1200)};
-function syncLabel(prog){
-  const el=$('#sync');if(!el)return;let ic='device',t='على هذا الجهاز',c='';
-  if(!idb){ic='alert';t='التخزين غير متاح';c='warn'}
-  else if(!sb){}
-  else if(!session){ic='cloud';t='تفعيل المزامنة'}
-  else if(!navigator.onLine){ic='cloud-off';t='بدون إنترنت';c='warn'}
-  else if(syncing){ic='refresh';t=prog||'جاري المزامنة';c='busy'}
-  else if(syncErr){ic='cloud-off';t='تعذّرت المزامنة';c='warn'}
-  else{ic='cloud-check';t=lastSyncAt?'متزامن':'متصل';c='ok'}
-  el.className='pill '+c;el.innerHTML=I(ic)+'<span>'+t+'</span>';el.title=syncErr||t;
-}
-const withTimeout=(p,ms,msg)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(msg||'انتهت مهلة الاتصال')),ms))]);
-async function freshToken(){
-  if(!session)throw new Error('غير مسجّل');
-  if((session.expires_at||0)*1000-Date.now()<90000){
-    const{data,error}=await withTimeout(sb.auth.refreshSession(),20000,'تعذّر تجديد الجلسة');
-    if(error||!data?.session)throw new Error('انتهت الجلسة، سجّل الدخول مرة أخرى');session=data.session;
-  }
-  return session.access_token;
-}
-async function api(path,opt={}){
-  const tok=await freshToken(),ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);
-  try{
-    const r=await fetch(SB_URL+'/rest/v1/'+path,{...opt,signal:ctl.signal,cache:'no-store',headers:{apikey:SB_KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json',...(opt.headers||{})}});
-    if(r.status===401){session.expires_at=0;throw new Error('انتهت الجلسة، جاري التجديد')}
-    if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(m||('خطأ من الخادم '+r.status))}
-    return r.status===200?await r.json():null;
-  }catch(e){throw e.name==='AbortError'?new Error('انتهت مهلة الاتصال بالخادم'):(e instanceof TypeError?new Error('لا يوجد اتصال بالخادم'):e)}
-  finally{clearTimeout(tm)}
-}
-let syncStart=0;
-async function sync(){
-  if(syncing&&Date.now()-syncStart>90000)syncing=false;
-  if(!sb||!session||syncing||!navigator.onLine||!idb){syncLabel();return}
-  syncing=true;syncStart=Date.now();syncErr='';syncLabel();
-  try{
-    const out=await tx('outbox','readonly',s=>s.getAll());
-    for(let i=0;i<out.length;){
-      const batch=[];let size=0;
-      while(i<out.length&&batch.length<20){const o=out[i];const row={kind:o.kind,id:o.id,data:o.data,deleted:o.deleted};const sz=new Blob([JSON.stringify(row)]).size;if(batch.length&&size+sz>700000)break;size+=sz;batch.push(row);i++}
-      await api('records?on_conflict=user_id,kind,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(batch)});
-      await tx('outbox','readwrite',s=>{for(const r of batch)s.delete(r.kind+'|'+r.id)});
-      syncLabel(`جاري الرفع ${Math.min(i,out.length)} من ${out.length}`);
-    }
-    const pend=new Set((await tx('outbox','readonly',s=>s.getAllKeys()))||[]);
-    let since=(await metaGet('since'))||'1970-01-01T00:00:00Z',changed=false;
-    for(let guard=0;guard<500;guard++){
-      const from=new Date(new Date(since).getTime()-5000).toISOString();
-      const data=await api('records?select=kind,id,data,deleted,updated_at&updated_at=gt.'+encodeURIComponent(from)+'&order=updated_at.asc&limit=200');
-      if(!data||!data.length)break;
-      for(const r of data){
-        if(!KINDS.includes(r.kind)||pend.has(r.kind+'|'+r.id))continue;
-        if(r.deleted){if(S[r.kind][r.id]){delete S[r.kind][r.id];await tx(r.kind,'readwrite',s=>s.delete(r.id));changed=true}}
-        else if(r.data&&JSON.stringify(S[r.kind][r.id])!==JSON.stringify(r.data)){const o={...r.data,id:r.id};S[r.kind][r.id]=o;await tx(r.kind,'readwrite',s=>s.put(o));changed=true}
-      }
-      const last=data[data.length-1].updated_at;if(last===since)break;since=last;await metaSet('since',since);if(data.length<200)break;
-    }
-    if(changed){if(S.sel&&!S.cases[S.sel])S.sel=null;render()}
-    lastSyncAt=Date.now();try{localStorage.setItem('diwan_lastsync',String(lastSyncAt))}catch(e){}
-  }catch(e){syncErr=String(e?.message||e)}
-  syncing=false;syncLabel();
-}
-async function onSession(s){
-  const prev=session?.user?.id;session=s;
-  if(s&&idb){
-    const owner=await metaGet('owner');
-    if(owner!==s.user.id){
-      const pending=((await tx('outbox','readonly',st=>st.getAllKeys()))||[]).length;
-      if(owner&&!pending){for(const k of[...KINDS,'outbox','meta'])await tx(k,'readwrite',st=>st.clear());for(const k of KINDS)S[k]={};render()}
-      await metaSet('owner',s.user.id);await metaSet('since','1970-01-01T00:00:00Z');
-      for(const k of KINDS)for(const o of Object.values(S[k]))await queue(k,o.id,o,false);
-    }
-    if(prev!==s.user.id)setTimeout(sync,50);
-  }
-  syncLabel();
+async function put(k,o,quiet){S[k][o.id]=o;if(!quiet)render();try{await tx(k,'readwrite',s=>s.put(o))}catch(e){toast('تعذّر الحفظ: '+(e?.name==='QuotaExceededError'?'المساحة ممتلئة':'خطأ في التخزين'),'err')}}
+async function del(k,id,quiet){delete S[k][id];if(!quiet)render();try{await tx(k,'readwrite',s=>s.delete(id))}catch(e){}}
+/* backup status */
+const lastBackup=()=>{try{return +localStorage.getItem('diwan_lastbackup')||0}catch(e){return 0}};
+const markBackup=()=>{try{localStorage.setItem('diwan_lastbackup',String(Date.now()))}catch(e){}render()};
+const daysSince=t=>Math.floor((Date.now()-t)/864e5);
+const backupAgo=()=>{const t=lastBackup();if(!t)return '';const d=daysSince(t);return d<1?'اليوم':d===1?'أمس':d===2?'منذ يومين':d<=10?`منذ ${d} أيام`:`منذ ${d} يوماً`};
+function syncLabel(){
+  const el=$('#sync');if(!el)return;const has=Object.keys(S.cases).length>0,t=lastBackup();let ic='device',txt='على هذا الجهاز',c='';
+  if(!idb){ic='alert';txt='التخزين غير متاح';c='warn'}
+  else if(has&&!t){ic='cloud-off';txt='بدون نسخة احتياطية';c='warn'}
+  else if(t){const d=daysSince(t);ic=d>7?'cloud-off':'cloud-check';txt='نسخة احتياطية '+backupAgo();c=d>7?'warn':'ok'}
+  el.className='pill '+c;el.innerHTML=I(ic)+'<span>'+txt+'</span>';el.title='النسخ الاحتياطي على جوجل درايف';
 }
 (async()=>{
   try{idb=await idbOpen();for(const k of KINDS){const all=await tx(k,'readonly',s=>s.getAll());S[k]=Object.fromEntries((all||[]).map(o=>[o.id,o]))}
     try{navigator.storage?.persist?.()}catch(e){}
   }catch(e){}
-  S.ready=true;render();syncLabel();
-  try{
-    if(!window.supabase)throw 0;
-    sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'diwan-auth',lock:async(_n,_t,fn)=>await fn()}});
-    sb.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>onSession(s),0)});
-    const{data}=await withTimeout(sb.auth.getSession(),15000);await onSession(data.session);
-  }catch(e){syncLabel()}
-  setInterval(()=>{if(document.visibilityState==='visible')sync()},20000);
-  addEventListener('online',()=>{syncLabel();sync()});addEventListener('offline',syncLabel);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+  S.ready=true;render();
+  try{const t=lastBackup(),k='diwan_remind_'+today();if(Object.keys(S.docs).length&&(!t||daysSince(t)>7)&&!localStorage.getItem(k)){localStorage.setItem(k,'1');setTimeout(()=>{if($('#lock').hidden)toast(t?'آخر نسخة احتياطية '+backupAgo()+' — احفظ نسخة جديدة على درايف':'لم تحفظ نسخة احتياطية بعد — احفظها على جوجل درايف','info')},1500)}}catch(e){}
 })();
 
-function accountDlg(){
-  if(!sb){open(`${dlgHead('الحساب والمزامنة','cloud-off')}<p class="lead">خدمة المزامنة غير متاحة الآن. تأكد من الاتصال بالإنترنت ثم أعد فتح التطبيق.</p><div class="actions"><button class="btn" data-x>إغلاق</button></div>`);return}
-  if(session){
-    open(`${dlgHead('الحساب والمزامنة','cloud-check')}
-    <div class="kv"><div><span>مسجّل باسم</span><b dir="ltr" style="text-align:right">${esc(session.user.email)}</b></div><div><span>آخر مزامنة</span><b>${lastSyncAt?esc(new Date(lastSyncAt).toLocaleTimeString(LOC,{hour:'numeric',minute:'2-digit'})):'—'}</b></div></div>
-    <p class="lead">قضاياك وملفاتك تتزامن تلقائياً بين كل الأجهزة المسجّلة بهذا الحساب، ولا يراها أحد غيرك.</p><div class="msg ${syncErr?'err':''}" id="acMsg">${syncErr?'آخر محاولة: '+esc(syncErr):''}</div>
-    <div class="actions"><button class="btn primary" id="acSync">${I('refresh')}زامن الآن</button><button class="btn danger" id="acOut">${I('logout')}تسجيل الخروج من هذا الجهاز</button></div>`);
-    $('#acSync').onclick=async()=>{$('#acSync').disabled=true;await sync();$('#acSync').disabled=false;const m=$('#acMsg');if(!m)return;m.className='msg '+(syncErr?'err':'ok');m.textContent=syncErr?'تعذّرت المزامنة: '+syncErr:'تمت المزامنة بنجاح'};
-    $('#acOut').onclick=async()=>{const b=$('#acOut');if(!b.classList.contains('armed')){b.classList.add('armed');b.innerHTML=I('logout')+'اضغط للتأكيد: يُمسح من هذا الجهاز فقط';return}
-      await sync();const left=((await tx('outbox','readonly',s=>s.getAllKeys()))||[]).length;if(left){const m=$('#acMsg');m.className='msg err';m.textContent=`لم يُرفع ${left} عنصر بعد، لذلك لم يتم تسجيل الخروج حتى لا تضيع بياناتك. تأكد من الإنترنت وحاول مرة أخرى.`;b.classList.remove('armed');b.innerHTML=I('logout')+'تسجيل الخروج من هذا الجهاز';return}
-      await withTimeout(sb.auth.signOut(),10000).catch(()=>{});for(const k of[...KINDS,'outbox','meta'])await tx(k,'readwrite',s=>s.clear());for(const k of KINDS)S[k]={};S.sel=null;closeQuiet();render();toast('تم تسجيل الخروج')};
-    return;
-  }
-  open(`${dlgHead('المزامنة بين أجهزتك','cloud')}<p class="lead">سجّل الدخول بنفس الإيميل على الآيفون والماك والويندوز والأندرويد، وستظهر نفس القضايا على كل الأجهزة.</p>
-  <form id="acF" class="form" novalidate><label class="field full">البريد الإلكتروني<input class="input" name="email" type="email" required autocomplete="email" dir="ltr" inputmode="email"></label><label class="field full">كلمة السر<input class="input" name="pw" type="password" required minlength="6" autocomplete="current-password" dir="ltr" placeholder="6 أحرف على الأقل"></label>
-  <div class="msg err full" id="acMsg" role="alert"></div>
-  <div class="actions full"><button class="btn primary lg" name="in">دخول</button><button type="button" class="btn lg" id="acUp">إنشاء حساب جديد</button></div></form>`);
-  const go=async up=>{const f=Object.fromEntries(new FormData($('#acF')));const m=$('#acMsg');if(!f.email||(f.pw||'').length<6){m.textContent='اكتب الإيميل وكلمة سر من 6 أحرف على الأقل';return}
-    m.className='msg';m.textContent='جاري الاتصال…';
-    const r=await withTimeout(up?sb.auth.signUp({email:f.email.trim(),password:f.pw}):sb.auth.signInWithPassword({email:f.email.trim(),password:f.pw}),25000,'لا يوجد اتصال بالخادم').catch(e=>({error:e}));
-    m.className='msg err';
-    if(r.error){const e=r.error.message||'';m.textContent=/invalid login/i.test(e)?'الإيميل أو كلمة السر غير صحيحة':/already registered/i.test(e)?'الإيميل مسجّل بالفعل، استخدم «دخول»':/fetch|network/i.test(e)?'لا يوجد اتصال بالخادم':e;return}
-    if(!r.data.session){m.textContent='تم إنشاء الحساب، سجّل الدخول الآن';return}
-    closeQuiet();toast(up?'تم إنشاء الحساب وبدأت المزامنة':'تم الدخول وبدأت المزامنة')};
-  $('#acF').onsubmit=e=>{e.preventDefault();go(false)};$('#acUp').onclick=()=>go(true);
-}
 {const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
  if(ios&&!sa){let seen=0;try{seen=localStorage.getItem('diwan_tip')}catch(e){}if(!seen)setTimeout(()=>{if(!$('#lock').hidden)return;open(`${dlgHead('ثبّت الديوان على الآيفون','device')}<p class="lead">من سفاري اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». سيفتح بعدها كتطبيق مستقل، ويعمل بدون إنترنت، ويُقفل ببصمة الوجه.</p><div class="actions"><button class="btn primary" data-x>تمام</button></div>`);try{localStorage.setItem('diwan_tip','1')}catch(e){}},1500)}}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
@@ -686,12 +583,29 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;
 const doInstall=()=>{if(!deferredInstall)return;deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;render()})};
 
 /* ---------- backup ---------- */
+function backupFile(){const data=JSON.stringify({app:'diwan',v:2,at:Date.now(),cases:S.cases,docs:S.docs,imports:S.imports});return new File([data],'Diwan-backup-'+today()+'.json',{type:'application/json'})}
+function downloadFile(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 function backupDlg(){
-  open(`${dlgHead('النسخ الاحتياطي','download')}<p class="lead">خذ نسخة كاملة من الديوان في ملف واحد، أو استرجع نسخة سابقة. تُدمج النسخة المسترجعة مع الموجود ولا تحذف شيئاً.</p>
-  <div class="actions"><button class="btn primary" id="bkOut">${I('download')}تنزيل نسخة احتياطية</button><label class="btn file-btn">${I('upload')}استرجاع من نسخة<input id="bkIn" type="file" accept=".json,application/json"></label></div><div id="bkMsg" class="msg"></div>`);
-  $('#bkOut').onclick=()=>{const data=JSON.stringify({app:'diwan',v:1,at:Date.now(),cases:S.cases,docs:S.docs,imports:S.imports});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='diwan-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('تم تجهيز النسخة الاحتياطية')};
+  const nC=Object.keys(S.cases).length,nD=Object.keys(S.docs).length,ago=backupAgo();
+  open(`${dlgHead('النسخ الاحتياطي على جوجل درايف','cloud')}
+  <div class="kv"><div><span>في الديوان الآن</span><b>${nC} قضية · ${nD} ملف</b></div><div class="${ago&&daysSince(lastBackup())<=7?'hl':''}"><span>آخر نسخة احتياطية</span><b>${ago||'لم تُحفظ بعد'}</b></div></div>
+  <p class="lead">بياناتك محفوظة على هذا الجهاز فقط. احفظ نسخة على جوجل درايف بانتظام، وبها تنقل الديوان لأي جهاز آخر أو تسترجعه لو اتمسح.</p>
+  <div class="actions"><button class="btn primary lg" id="bkDrive">${I('upload')}حفظ نسخة على جوجل درايف</button></div>
+  <div id="bkMsg" class="msg"></div>
+  <details><summary>خيارات أخرى</summary><div class="actions" style="margin-top:8px"><button class="btn" id="bkOut">${I('download')}تنزيل النسخة على الجهاز</button><label class="btn file-btn">${I('upload')}استرجاع من نسخة<input id="bkIn" type="file" accept=".json,application/json"></label></div>
+  <p class="faint" style="font-size:13.5px;margin-top:8px">للاسترجاع: اضغط «استرجاع من نسخة» واختر ملف ‎Diwan-backup‎ من جوجل درايف. تُدمج النسخة مع الموجود ولا تحذف شيئاً.</p></details>`);
+  $('#bkDrive').onclick=()=>{
+    const f=backupFile(),m=$('#bkMsg');
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      navigator.share({files:[f],title:'نسخة احتياطية — ديوان القضايا'}).then(()=>{markBackup();m.className='msg ok';m.textContent='تم. لو اخترت «Drive» ستجد الملف في جوجل درايف باسم '+f.name;toast('تم حفظ النسخة الاحتياطية')})
+        .catch(e=>{if(e.name==='AbortError'){m.className='msg';m.textContent='تم الإلغاء.'}else{downloadFile(f);driveHint(f)}});
+      m.className='msg';m.innerHTML='اختر <b>Drive</b> من القائمة التي ظهرت (على الآيفون: «حفظ في الملفات» ثم Google Drive).';
+    }else{downloadFile(f);driveHint(f)}
+  };
+  $('#bkOut').onclick=()=>{downloadFile(backupFile());markBackup();toast('تم تنزيل النسخة الاحتياطية')};
   $('#bkIn').onchange=async e=>{const m=$('#bkMsg');try{const d=JSON.parse(await e.target.files[0].text());if(d.app!=='diwan')throw 0;for(const k of['cases','docs','imports'])for(const o of Object.values(d[k]||{}))await put(k,o,true);render();m.className='msg ok';m.textContent=`تم استرجاع ${Object.keys(d.cases||{}).length} قضية و${Object.keys(d.docs||{}).length} ملف`}catch(err){m.className='msg err';m.textContent='الملف غير صالح كنسخة احتياطية للديوان'}};
 }
+function driveHint(f){markBackup();const m=$('#bkMsg');if(!m)return;m.className='msg';m.innerHTML=`نزل الملف <b dir="ltr">${esc(f.name)}</b> في التنزيلات. افتح <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">جوجل درايف</a> واسحبه هناك (أو اضغط «جديد» ثم «تحميل ملف»).`}
 
 /* ---------- helpers ---------- */
 const ext=n=>{const m=String(n||'').match(/\.([a-z0-9]{2,5})$/i);return m?m[1].toUpperCase():''};const base=n=>String(n||'').replace(/\.[a-z0-9]{2,5}$/i,'');
@@ -794,10 +708,10 @@ function vAgenda(){
 }
 function vMore(){
   const th=getTheme(),row=(a,ic,t,s,extra='')=>`<button class="set-row" ${a}><span class="set-ic">${I(ic)}</span><span class="set-b"><b>${t}</b>${s?`<span>${s}</span>`:''}</span>${extra||I('chev')}</button>`;
-  return `<div class="page-h"><div><h1>الإعدادات</h1><p>الحساب والأمان والمظهر</p></div></div>
-  <div class="set-group"><h3>الحساب</h3><div class="card set-list">${row('data-a="acc"',session?'cloud-check':'cloud','المزامنة بين الأجهزة',session?esc(session.user.email):'غير مسجّل · البيانات على هذا الجهاز فقط')}${row('data-a="sec"','shield','القفل والبصمة',(LK.pin?'رمز الدخول مفعّل':'رمز الدخول غير مفعّل')+' · '+(LK.cred?'البصمة مفعّلة':'البصمة غير مفعّلة'))}</div></div>
+  return `<div class="page-h"><div><h1>الإعدادات</h1><p>النسخ الاحتياطي والأمان والمظهر</p></div></div>
+  <div class="set-group"><h3>النسخ الاحتياطي والأمان</h3><div class="card set-list">${row('data-a="bk"','cloud','النسخ الاحتياطي على جوجل درايف',backupAgo()?'آخر نسخة '+backupAgo():'لم تُحفظ نسخة بعد')}${row('data-a="sec"','shield','القفل والبصمة',(LK.pin?'رمز الدخول مفعّل':'رمز الدخول غير مفعّل')+' · '+(LK.cred?'البصمة مفعّلة':'البصمة غير مفعّلة'))}</div></div>
   <div class="set-group"><h3>المظهر</h3><div class="card" style="padding:12px"><div class="seg theme-seg">${THEMES.map(([k,l,ic])=>`<button data-theme-set="${k}" class="${th===k?'on':''}">${I(ic)}${l}</button>`).join('')}</div></div></div>
-  <div class="set-group"><h3>البيانات</h3><div class="card set-list">${row('data-a="import"','upload','استيراد ملفات','ملفات وورد أو مجلد كامل')}${row('data-a="hist"','history','سجل الاستيراد',Object.keys(S.imports).length+' عملية')}${row('data-a="bk"','download','النسخ الاحتياطي','تنزيل أو استرجاع نسخة كاملة')}</div></div>
+  <div class="set-group"><h3>البيانات</h3><div class="card set-list">${row('data-a="import"','upload','استيراد ملفات','ملفات وورد أو مجلد كامل')}${row('data-a="hist"','history','سجل الاستيراد',Object.keys(S.imports).length+' عملية')}</div></div>
   ${deferredInstall?`<div class="set-group"><h3>التطبيق</h3><div class="card set-list">${row('data-a="install"','device','تثبيت التطبيق','أيقونة على الشاشة الرئيسية ويعمل بدون إنترنت')}</div></div>`:''}`;
 }
 function vSearch({cs,ds}){
@@ -960,7 +874,7 @@ function classify(name,path,text){
 let PEND=null;
 function importDlg(){
   open(`${dlgHead('استيراد الملفات','upload')}<p class="lead">اختر ملفات الوورد أو مجلداً كاملاً. يستخرج الديوان رقم القضية والموكل والخصم والنوع وتاريخ الجلسة، ويوزّع كل ملف على المذكرات أو الحوافظ أو نوتة الحضور. تراجع النتيجة قبل الحفظ.</p>
-  <div class="drop" id="drop"><span class="em-ic">${I('folder-up')}</span><b>اسحب الملفات أو المجلد هنا</b><div class="row-actions" style="justify-content:center"><label class="btn primary file-btn">${I('file')}اختيار ملفات<input id="fi" type="file" multiple accept="${ACCEPT}"></label><label class="btn file-btn">${I('folder')}اختيار مجلد<input id="fd" type="file" webkitdirectory multiple></label></div><span class="faint" style="font-size:13px">يدعم وورد ‎(.docx و ‎.doc)‎ و ‎PDF و ‎RTF و ‎TXT — ويمكنك سحب الملفات إلى أي مكان في التطبيق</span></div>
+  <div class="drop" id="drop"><span class="em-ic">${I('folder-up')}</span><b>اسحب الملفات أو المجلد هنا</b><div class="row-actions" style="justify-content:center"><label class="btn primary file-btn">${I('file')}اختيار ملفات<input id="fi" type="file" multiple accept="${ACCEPT}"></label><label class="btn file-btn only-desk">${I('folder')}اختيار مجلد<input id="fd" type="file" webkitdirectory multiple></label></div><span class="faint only-touch" style="font-size:13px">من الموبايل: اضغط «اختيار ملفات» ثم اختر Google Drive وحدد ملفات كثيرة مرة واحدة<br></span><span class="faint" style="font-size:13px">يدعم وورد ‎(.docx و ‎.doc)‎ و ‎PDF و ‎RTF و ‎TXT — ويمكنك سحب الملفات إلى أي مكان في التطبيق</span></div>
   <div id="ip" style="display:grid;gap:12px"></div>`,true);
   $('#fi').onchange=e=>run([...e.target.files]);$('#fd').onchange=e=>run([...e.target.files]);
   const dp=$('#drop');dp.ondragover=e=>{e.preventDefault();dp.classList.add('ov')};dp.ondragleave=()=>dp.classList.remove('ov');
@@ -1072,7 +986,6 @@ document.addEventListener('click',e=>{
     case 'fab':return fabSheet();
     case 'demo':return demo();
     case 'hist':return histDlg();
-    case 'acc':return accountDlg();
     case 'sec':return secDlg();
     case 'bk':return backupDlg();
     case 'install':return doInstall();
@@ -1084,7 +997,7 @@ document.addEventListener('click',e=>{
       docsOf(c.id).forEach(d=>del('docs',d.id,true));del('cases',c.id,true);go('cases',null,false);toast('تم حذف القضية');return;
   }
 });
-$('#sync').onclick=accountDlg;
+$('#sync').onclick=backupDlg;
 async function collectDrop(dt){const out=[];const walk=async(en,p)=>{if(en.isFile)await new Promise(r=>en.file(f=>{try{Object.defineProperty(f,'_p',{value:p+f.name})}catch(e){}out.push(f);r()},()=>r()));else if(en.isDirectory){const rd=en.createReader();let b;do{b=await new Promise(r=>rd.readEntries(r,()=>r([])));for(const x of b)await walk(x,p+en.name+'/')}while(b.length)}};
   const ents=[...(dt.items||[])].filter(i=>i.kind==='file').map(i=>i.webkitGetAsEntry?.()).filter(Boolean);
   if(ents.length){for(const x of ents)await walk(x,'')}if(!out.length)out.push(...(dt.files||[]));return out}
@@ -1133,7 +1046,7 @@ $('#fpBtn').onclick=bio;$('#skipLock').onclick=unlock;
 function secDlg(){
   open(`${dlgHead('القفل والبصمة','shield')}
   <div class="kv"><div class="${LK.pin?'hl':''}"><span>رمز الدخول</span><b>${LK.pin?'مفعّل':'غير مفعّل'}</b></div><div class="${LK.cred?'hl':''}"><span>البصمة</span><b>${LK.cred?'مفعّلة':'غير مفعّلة'}</b></div></div>
-  <p class="lead">القفل خاص بكل جهاز. بياناتك لا يراها غيرك: محفوظة على الجهاز، ولو سجّلت الدخول تتزامن مع حسابك فقط.</p>
+  <p class="lead">القفل خاص بكل جهاز. بياناتك محفوظة على هذا الجهاز فقط ولا تُرفع لأي خادم.</p>
   <div class="actions">${LK.pin?`<button class="btn primary" id="lkNow">${I('lock')}قفل الآن</button>`:''}<button class="btn" id="lkPin">${I('edit')}${LK.pin?'تغيير الرمز':'إنشاء رمز'}</button><button class="btn" id="lkBio">${I('finger')}${LK.cred?'إعادة تسجيل البصمة':'تفعيل البصمة'}</button>${LK.cred?`<button class="btn danger" id="lkOff">إيقاف البصمة</button>`:''}</div>`);
 }
 document.addEventListener('click',async e=>{const id=e.target.closest('button')?.id;
