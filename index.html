@@ -596,6 +596,7 @@ function backupDlg(){
   <p class="faint" style="font-size:13.5px;margin-top:8px">للاسترجاع: اضغط «استرجاع من نسخة» واختر ملف ‎Diwan-backup‎ من جوجل درايف. تُدمج النسخة مع الموجود ولا تحذف شيئاً.</p></details>`);
   $('#bkDrive').onclick=()=>{
     const f=backupFile(),m=$('#bkMsg');
+    if(nat()?.shareFile){f.text().then(t=>nat().shareFile(f.name,t)).then(ok=>{if(ok){markBackup();m.className='msg ok';m.textContent='تم. اختر Google Drive أو «حفظ في الملفات» لحفظ '+f.name;toast('تم حفظ النسخة الاحتياطية')}}).catch(()=>{m.className='msg err';m.textContent='تعذّر فتح قائمة المشاركة'});return}
     if(navigator.canShare&&navigator.canShare({files:[f]})){
       navigator.share({files:[f],title:'نسخة احتياطية — ديوان القضايا'}).then(()=>{markBackup();m.className='msg ok';m.textContent='تم. لو اخترت «Drive» ستجد الملف في جوجل درايف باسم '+f.name;toast('تم حفظ النسخة الاحتياطية')})
         .catch(e=>{if(e.name==='AbortError'){m.className='msg';m.textContent='تم الإلغاء.'}else{downloadFile(f);driveHint(f)}});
@@ -709,7 +710,7 @@ function vAgenda(){
 function vMore(){
   const th=getTheme(),row=(a,ic,t,s,extra='')=>`<button class="set-row" ${a}><span class="set-ic">${I(ic)}</span><span class="set-b"><b>${t}</b>${s?`<span>${s}</span>`:''}</span>${extra||I('chev')}</button>`;
   return `<div class="page-h"><div><h1>الإعدادات</h1><p>النسخ الاحتياطي والأمان والمظهر</p></div></div>
-  <div class="set-group"><h3>النسخ الاحتياطي والأمان</h3><div class="card set-list">${row('data-a="bk"','cloud','النسخ الاحتياطي على جوجل درايف',backupAgo()?'آخر نسخة '+backupAgo():'لم تُحفظ نسخة بعد')}${row('data-a="sec"','shield','القفل والبصمة',(LK.pin?'رمز الدخول مفعّل':'رمز الدخول غير مفعّل')+' · '+(LK.cred?'البصمة مفعّلة':'البصمة غير مفعّلة'))}</div></div>
+  <div class="set-group"><h3>النسخ الاحتياطي والأمان</h3><div class="card set-list">${row('data-a="bk"','cloud','النسخ الاحتياطي على جوجل درايف',backupAgo()?'آخر نسخة '+backupAgo():'لم تُحفظ نسخة بعد')}${row('data-a="sec"','shield','القفل والبصمة',(LK.pin?'رمز الدخول مفعّل':'رمز الدخول غير مفعّل')+' · '+(bioOn()?'البصمة مفعّلة':'البصمة غير مفعّلة'))}</div></div>
   <div class="set-group"><h3>المظهر</h3><div class="card" style="padding:12px"><div class="seg theme-seg">${THEMES.map(([k,l,ic])=>`<button data-theme-set="${k}" class="${th===k?'on':''}">${I(ic)}${l}</button>`).join('')}</div></div></div>
   <div class="set-group"><h3>البيانات</h3><div class="card set-list">${row('data-a="import"','upload','استيراد ملفات','ملفات وورد أو مجلد كامل')}${row('data-a="hist"','history','سجل الاستيراد',Object.keys(S.imports).length+' عملية')}</div></div>
   ${deferredInstall?`<div class="set-group"><h3>التطبيق</h3><div class="card set-list">${row('data-a="install"','device','تثبيت التطبيق','أيقونة على الشاشة الرئيسية ويعمل بدون إنترنت')}</div></div>`:''}`;
@@ -1016,11 +1017,13 @@ const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub64=s=>Uint8Array.
 let pin='',mode=LK.pin?'unlock':'set',first='';
 const dots=()=>{$('#dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<pin.length?'on':''}"></i>`).join('')};
 $('#pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button type="button" data-k="${k}" class="${k==='⌫'?'key-ghost':''}" aria-label="${k==='⌫'?'مسح':k}">${k==='⌫'?I('backspace','lg'):k}</button>`:'<span></span>').join('');
+const nat=()=>window.diwanNative;
+const bioOn=()=>!!(LK.cred||(LK.touch&&nat()?.touch));
 function showLock(){
   $('#lock').hidden=false;pin='';dots();$('#lkErr').textContent='';
   $('#lkMsg').textContent=mode==='set'?'أنشئ رمز دخول من 4 أرقام لتأمين ملفاتك':mode==='confirm'?'أعد إدخال الرمز للتأكيد':'أدخل رمز الدخول';
-  $('#fpBtn').hidden=!(mode==='unlock'&&LK.cred);$('#skipLock').hidden=mode==='unlock';
-  if(mode==='unlock'&&LK.cred)bio();
+  $('#fpBtn').hidden=!(mode==='unlock'&&bioOn());$('#skipLock').hidden=mode==='unlock';
+  if(mode==='unlock'&&bioOn())bio();
 }
 const unlock=()=>{$('#lock').hidden=true;render()};
 $('#pad').addEventListener('click',async e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;e.stopPropagation();
@@ -1031,10 +1034,12 @@ $('#pad').addEventListener('click',async e=>{const k=e.target.closest('[data-k]'
 });
 document.addEventListener('keydown',e=>{if($('#lock').hidden)return;if(/^[0-9]$/.test(dig(e.key)))$(`#pad [data-k="${dig(e.key)}"]`)?.click();if(e.key==='Backspace')$('#pad [data-k="⌫"]').click()});
 async function bio(){
+  if(LK.touch&&nat()?.touch){if(await nat().touch('افتح ديوان القضايا'))unlock();else $('#lkErr').textContent='لم تنجح البصمة، استخدم الرمز';return}
   try{const r=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub64(LK.cred)}],userVerification:'required',timeout:60000}});if(r)unlock()}
   catch(e){$('#lkErr').textContent='البصمة غير متاحة هنا، استخدم الرمز'}
 }
 async function enrollBio(){
+  if(nat()?.touch){if(await nat().touch('تفعيل الدخول بالبصمة')){LK.touch=true;saveLK();toast('تم تفعيل الدخول بالبصمة');return true}toast('لم يتم تفعيل البصمة','err');return false}
   try{
     if(!window.PublicKeyCredential||!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))throw 0;
     const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'ديوان القضايا'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'diwan',displayName:'ديوان القضايا'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});
@@ -1045,15 +1050,15 @@ function offerBio(){open(`${dlgHead('الدخول بالبصمة','finger')}<p c
 $('#fpBtn').onclick=bio;$('#skipLock').onclick=unlock;
 function secDlg(){
   open(`${dlgHead('القفل والبصمة','shield')}
-  <div class="kv"><div class="${LK.pin?'hl':''}"><span>رمز الدخول</span><b>${LK.pin?'مفعّل':'غير مفعّل'}</b></div><div class="${LK.cred?'hl':''}"><span>البصمة</span><b>${LK.cred?'مفعّلة':'غير مفعّلة'}</b></div></div>
+  <div class="kv"><div class="${LK.pin?'hl':''}"><span>رمز الدخول</span><b>${LK.pin?'مفعّل':'غير مفعّل'}</b></div><div class="${bioOn()?'hl':''}"><span>البصمة</span><b>${bioOn()?'مفعّلة':'غير مفعّلة'}</b></div></div>
   <p class="lead">القفل خاص بكل جهاز. بياناتك محفوظة على هذا الجهاز فقط ولا تُرفع لأي خادم.</p>
-  <div class="actions">${LK.pin?`<button class="btn primary" id="lkNow">${I('lock')}قفل الآن</button>`:''}<button class="btn" id="lkPin">${I('edit')}${LK.pin?'تغيير الرمز':'إنشاء رمز'}</button><button class="btn" id="lkBio">${I('finger')}${LK.cred?'إعادة تسجيل البصمة':'تفعيل البصمة'}</button>${LK.cred?`<button class="btn danger" id="lkOff">إيقاف البصمة</button>`:''}</div>`);
+  <div class="actions">${LK.pin?`<button class="btn primary" id="lkNow">${I('lock')}قفل الآن</button>`:''}<button class="btn" id="lkPin">${I('edit')}${LK.pin?'تغيير الرمز':'إنشاء رمز'}</button><button class="btn" id="lkBio">${I('finger')}${bioOn()?'إعادة تسجيل البصمة':'تفعيل البصمة'}</button>${bioOn()?`<button class="btn danger" id="lkOff">إيقاف البصمة</button>`:''}</div>`);
 }
 document.addEventListener('click',async e=>{const id=e.target.closest('button')?.id;
   if(id==='lkNow'){closeQuiet();mode='unlock';showLock()}
   if(id==='lkPin'){closeQuiet();mode='set';showLock()}
   if(id==='lkBio'){if(!LK.pin){closeQuiet();mode='set';showLock();return}if(await enrollBio()){closeQuiet();render()}}
-  if(id==='lkOff'){delete LK.cred;saveLK();closeQuiet();render();toast('تم إيقاف البصمة')}
+  if(id==='lkOff'){delete LK.cred;delete LK.touch;saveLK();closeQuiet();render();toast('تم إيقاف البصمة')}
 });
 $('#ver').textContent='ديوان القضايا · v'+VERSION;
 showLock();render();
